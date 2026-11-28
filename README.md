@@ -14,7 +14,7 @@ recommendations, your taste persona and "more like this", all computed in the br
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="reports/figures/web_demo-dark.jpg">
-  <img alt="The web demo: four picked sci-fi movies, the visitor's taste persona (Action and sci-fi thrill-seekers), a live search list for 'star', and the top recommendations from EASE with the liked movie that explains each one" src="reports/figures/web_demo.jpg">
+  <img alt="The web demo: four example sci-fi picks, a search box, sample tastes to start from, the visitor's taste persona (Action and sci-fi thrill-seekers) and the top 10 recommendations from EASE, each with the liked movie that explains it" src="reports/figures/web_demo.jpg">
 </picture>
 
 ## Results at a glance
@@ -38,7 +38,7 @@ recommendations, your taste persona and "more like this", all computed in the br
 | Recommenders | [`notebooks/03_recommenders.ipynb`](notebooks/03_recommenders.ipynb) | Evaluation protocol, live EASE run, full benchmark, rating vs ranking, cold start |
 | Library | [`src/movierec/`](src/movierec) | Data download with checksum, splits, features, 11 models, metrics, clustering, report and charts |
 | Full study | `python -m movierec report` | Re-runs everything and writes [`reports/results.md`](reports/results.md), every figure in [`reports/figures/`](reports/figures) and every table in [`reports/metrics/`](reports/metrics) |
-| Web demo | [`web/index.html`](web/index.html) | Golden-ratio design, live search, recommendations, personas, movie map, charts; models exported by `python -m movierec export-web`, published as a static site on Vercel |
+| Web demo | [`web/index.html`](web/index.html) | Golden-ratio layout, search as you type, recommendations with their reasons, taste persona, and the analysis in tabs (personas, models, movie map, data); models exported by `python -m movierec export-web`, published as a static site on Vercel |
 | Streamlit app | [`app/streamlit_app.py`](app/streamlit_app.py) | Recommendations for new and existing viewers, persona card, similar movies |
 | Tests | [`tests/`](tests) | 98 tests on a synthetic MovieLens-shaped dataset, run by GitHub Actions on Python 3.11 and 3.13 |
 

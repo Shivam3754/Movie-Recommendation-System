@@ -3,25 +3,28 @@
 <meta name="description" content="Pick movies you love and get recommendations from an EASE model trained on the MovieLens 1M ratings, plus the clustering and evaluation behind it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* Layout concept: every split is 1 : φ (controls on the 1, results on the φ), spacing climbs
-   the Fibonacci numbers, type climbs a φ scale, posters are golden rectangles. */
+/* One typeface, neutral greys with a single gold accent, and room to breathe. Proportions follow
+   the golden ratio: the tool splits 1 : 1.618, spacing climbs the Fibonacci numbers and posters
+   are 1 : 1.618 rectangles. */
 
-/* Registered colour tokens interpolate, so a theme change morphs instead of snapping. */
-@property --bg { syntax: "<color>"; inherits: true; initial-value: #f3f4f6; }
+/* Registered tokens interpolate, so a theme change morphs instead of snapping. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --bg-alt { syntax: "<color>"; inherits: true; initial-value: #f6f7f9; }
 @property --surface { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-@property --surface-2 { syntax: "<color>"; inherits: true; initial-value: #eceef2; }
-@property --ink { syntax: "<color>"; inherits: true; initial-value: #14161b; }
-@property --ink-2 { syntax: "<color>"; inherits: true; initial-value: #565c67; }
-@property --ink-3 { syntax: "<color>"; inherits: true; initial-value: #80868f; }
-@property --line { syntax: "<color>"; inherits: true; initial-value: #dcdfe5; }
-@property --line-2 { syntax: "<color>"; inherits: true; initial-value: #c5cad3; }
-@property --accent { syntax: "<color>"; inherits: true; initial-value: #d9a21f; }
-@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #7f5800; }
-@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #f7ebcd; }
-@property --grid { syntax: "<color>"; inherits: true; initial-value: #e6e8ec; }
-@property --axis { syntax: "<color>"; inherits: true; initial-value: #c3c7cf; }
+@property --surface-2 { syntax: "<color>"; inherits: true; initial-value: #f2f3f5; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #121418; }
+@property --ink-2 { syntax: "<color>"; inherits: true; initial-value: #4f5560; }
+@property --ink-3 { syntax: "<color>"; inherits: true; initial-value: #6a707c; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #e7e9ec; }
+@property --line-2 { syntax: "<color>"; inherits: true; initial-value: #d5d8dd; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #c8961e; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #8a6200; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #f8efd9; }
+@property --focus { syntax: "<color>"; inherits: true; initial-value: #9f7209; }
+@property --grid { syntax: "<color>"; inherits: true; initial-value: #eceef1; }
+@property --axis { syntax: "<color>"; inherits: true; initial-value: #c9cdd3; }
 @property --s1 { syntax: "<color>"; inherits: true; initial-value: #257de0; }
 @property --s2 { syntax: "<color>"; inherits: true; initial-value: #f47230; }
 @property --s3 { syntax: "<color>"; inherits: true; initial-value: #00b894; }
@@ -31,25 +34,31 @@
 @property --div-mid { syntax: "<color>"; inherits: true; initial-value: #efefef; }
 @property --div-pos { syntax: "<color>"; inherits: true; initial-value: #d23d3e; }
 @property --dot { syntax: "<color>"; inherits: true; initial-value: #b4b9c2; }
-@property --shadow { syntax: "<color>"; inherits: true; initial-value: #14161b14; }
+@property --on-fill { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --shadow { syntax: "<color>"; inherits: true; initial-value: #1214181a; }
+/* poster lightness (top, bottom, text) and chroma, per theme */
+@property --pl-top { syntax: "<number>"; inherits: true; initial-value: 0.94; }
+@property --pl-bot { syntax: "<number>"; inherits: true; initial-value: 0.885; }
+@property --pl-ink { syntax: "<number>"; inherits: true; initial-value: 0.33; }
+@property --pc { syntax: "<number>"; inherits: true; initial-value: 0.034; }
 
 :root {
-  /* colour: cool projection-screen silver, ink, and a marquee gold for the golden ratio */
-  --bg: #f3f4f6;
+  --bg: #ffffff;
+  --bg-alt: #f6f7f9;
   --surface: #ffffff;
-  --surface-2: #eceef2;
-  --ink: #14161b;
-  --ink-2: #565c67;
-  --ink-3: #80868f;
-  --line: #dcdfe5;
-  --line-2: #c5cad3;
-  --accent: #d9a21f;
-  --accent-ink: #7f5800;
-  --accent-soft: #f7ebcd;
+  --surface-2: #f2f3f5;
+  --ink: #121418;
+  --ink-2: #4f5560;
+  --ink-3: #6a707c;
+  --line: #e7e9ec;
+  --line-2: #d5d8dd;
+  --accent: #c8961e;
+  --accent-ink: #8a6200;
+  --accent-soft: #f8efd9;
   --on-accent: #14161b;
-  --poster-ink: #f6f3ec;
-  --grid: #e6e8ec;
-  --axis: #c3c7cf;
+  --focus: #9f7209;
+  --grid: #eceef1;
+  --axis: #c9cdd3;
   --s1: #257de0;
   --s2: #f47230;
   --s3: #00b894;
@@ -59,22 +68,24 @@
   --div-mid: #efefef;
   --div-pos: #d23d3e;
   --dot: #b4b9c2;
-  --shadow: #14161b14;
+  --on-fill: #ffffff;
+  --shadow: #1214181a;
+  --pl-top: 0.94;
+  --pl-bot: 0.885;
+  --pl-ink: 0.33;
+  --pc: 0.034;
 
-  /* type: condensed marquee display, technical text and data faces */
-  --font-display: "Big Shoulders Display", "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --font-text: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sans: "Instrument Sans", "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  /* φ type scale with √φ half-steps: 12.6 · 16 · 20.4 · 25.9 · 32.9 · 41.9 · 53.3 · 67.8 px */
-  --fs-xs: 0.786rem;
+  /* type: 13 · 14 · 16 · 20 · 26 · 33 · 42 px */
+  --fs-xs: 0.8125rem;
+  --fs-sm: 0.875rem;
   --fs-0: 1rem;
-  --fs-1: 1.272rem;
+  --fs-1: 1.25rem;
   --fs-2: 1.618rem;
   --fs-3: 2.058rem;
   --fs-4: 2.618rem;
-  --fs-5: 3.33rem;
-  --fs-6: 4.236rem;
 
   /* Fibonacci spacing: 5 · 8 · 13 · 21 · 34 · 55 · 89 · 144 px */
   --sp-1: 0.3125rem;
@@ -85,11 +96,11 @@
   --sp-6: 3.4375rem;
   --sp-7: 5.5625rem;
   --sp-8: 9rem;
-  --r-1: 3px;
-  --r-2: 5px;
-  --r-3: 8px;
-  --r-4: 13px;
-  --r-5: 21px;
+  --r-1: 4px;
+  --r-2: 6px;
+  --r-3: 10px;
+  --r-4: 14px;
+  --r-pill: 999px;
 
   /* motion: 100 ms × φⁿ */
   --t-1: 162ms;
@@ -99,31 +110,32 @@
   --ease: cubic-bezier(0.146, 0.618, 0.236, 1);
   --ease-io: cubic-bezier(0.618, 0, 0.382, 1);
   --page: 1236px;
-  --measure: 61.8ch;
+  --measure: 66ch;
 
-  transition: --bg var(--t-4) var(--ease-io), --surface var(--t-4) var(--ease-io), --surface-2 var(--t-4) var(--ease-io),
-    --ink var(--t-4) var(--ease-io), --ink-2 var(--t-4) var(--ease-io), --ink-3 var(--t-4) var(--ease-io),
-    --line var(--t-4) var(--ease-io), --line-2 var(--t-4) var(--ease-io), --accent var(--t-4) var(--ease-io),
-    --accent-ink var(--t-4) var(--ease-io), --accent-soft var(--t-4) var(--ease-io), --grid var(--t-4) var(--ease-io),
-    --axis var(--t-4) var(--ease-io), --s1 var(--t-4) var(--ease-io), --s2 var(--t-4) var(--ease-io),
-    --s3 var(--t-4) var(--ease-io), --s4 var(--t-4) var(--ease-io), --s5 var(--t-4) var(--ease-io),
-    --div-neg var(--t-4) var(--ease-io), --div-mid var(--t-4) var(--ease-io), --div-pos var(--t-4) var(--ease-io),
-    --dot var(--t-4) var(--ease-io), --shadow var(--t-4) var(--ease-io);
+  transition-property: --bg, --bg-alt, --surface, --surface-2, --ink, --ink-2, --ink-3, --line, --line-2, --accent,
+    --accent-ink, --accent-soft, --focus, --grid, --axis, --s1, --s2, --s3, --s4, --s5, --div-neg, --div-mid, --div-pos,
+    --dot, --on-fill, --shadow, --pl-top, --pl-bot, --pl-ink, --pc;
+  transition-duration: var(--t-4);
+  transition-timing-function: var(--ease-io);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0d0f13; --surface: #16191f; --surface-2: #1e2229; --ink: #eceef2; --ink-2: #a2a8b3; --ink-3: #747a86;
-    --line: #272b33; --line-2: #3a3f49; --accent: #e8b443; --accent-ink: #f2c766; --accent-soft: #3a2e14;
-    --grid: #2a2e35; --axis: #474b53; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
-    --div-neg: #519ced; --div-mid: #383838; --div-pos: #eb6263; --dot: #4a505b; --shadow: #00000066;
+    --bg: #0e0f12; --bg-alt: #121418; --surface: #17191e; --surface-2: #202329;
+    --ink: #ecedf0; --ink-2: #a9aeb7; --ink-3: #8b919c; --line: #25282e; --line-2: #343840;
+    --accent: #e2b04a; --accent-ink: #ebc165; --accent-soft: #352a13; --focus: #e2b04a;
+    --grid: #282b31; --axis: #44484f; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+    --div-neg: #519ced; --div-mid: #383838; --div-pos: #eb6263; --dot: #4a505b; --on-fill: #0e0f12; --shadow: #00000080;
+    --pl-top: 0.33; --pl-bot: 0.27; --pl-ink: 0.93; --pc: 0.045;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0d0f13; --surface: #16191f; --surface-2: #1e2229; --ink: #eceef2; --ink-2: #a2a8b3; --ink-3: #747a86;
-  --line: #272b33; --line-2: #3a3f49; --accent: #e8b443; --accent-ink: #f2c766; --accent-soft: #3a2e14;
-  --grid: #2a2e35; --axis: #474b53; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
-  --div-neg: #519ced; --div-mid: #383838; --div-pos: #eb6263; --dot: #4a505b; --shadow: #00000066;
+  --bg: #0e0f12; --bg-alt: #121418; --surface: #17191e; --surface-2: #202329;
+  --ink: #ecedf0; --ink-2: #a9aeb7; --ink-3: #8b919c; --line: #25282e; --line-2: #343840;
+  --accent: #e2b04a; --accent-ink: #ebc165; --accent-soft: #352a13; --focus: #e2b04a;
+  --grid: #282b31; --axis: #44484f; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+  --div-neg: #519ced; --div-mid: #383838; --div-pos: #eb6263; --dot: #4a505b; --on-fill: #0e0f12; --shadow: #00000080;
+  --pl-top: 0.33; --pl-bot: 0.27; --pl-ink: 0.93; --pc: 0.045;
   color-scheme: dark;
 }
 :root.theme-vt { transition: none; }
@@ -131,20 +143,23 @@
 
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body {
-  background: var(--bg); color: var(--ink);
-  font: 400 var(--fs-0)/1.618 var(--font-text);
+  margin: 0; background: var(--bg); color: var(--ink);
+  font: 400 var(--fs-0)/1.6 var(--font-sans);
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
 ol, ul { padding: 0; list-style: none; }
 button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 a:hover { text-decoration-thickness: 2px; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-1); }
-mark { background: var(--accent-soft); color: inherit; border-radius: 2px; padding: 0 1px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-1); }
+mark { background: var(--accent-soft); color: inherit; border-radius: 3px; padding: 0 1px; }
+code { font: 0.875em/1 var(--font-mono); background: var(--surface-2); padding: 2px 6px; border-radius: var(--r-1); }
+strong, b { font-weight: 600; }
 .sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .num { font-variant-numeric: tabular-nums; }
 
@@ -153,204 +168,260 @@ mark { background: var(--accent-soft); color: inherit; border-radius: 2px; paddi
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
 }
-.eyebrow {
-  font: 500 var(--fs-xs)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
-}
-.display {
-  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.94; text-wrap: balance;
-}
-h2.display { font-size: clamp(var(--fs-3), 1.6rem + 2.2vw, var(--fs-4)); }
-.lead { font-size: var(--fs-1); line-height: 1.5; color: var(--ink-2); max-width: var(--measure); text-wrap: pretty; }
-.prose { max-width: var(--measure); color: var(--ink-2); text-wrap: pretty; }
-.prose strong, .lead strong { color: var(--ink); font-weight: 600; }
+.label { font-size: var(--fs-xs); font-weight: 500; color: var(--ink-3); line-height: 1.4; }
+.block-title { font-size: var(--fs-1); font-weight: 600; letter-spacing: -0.012em; line-height: 1.3; }
+.text-btn { flex: none; background: none; border: 0; padding: 2px 0; color: var(--ink-2); font-size: var(--fs-xs); font-weight: 500; }
+.text-btn:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
 
 /* golden splits */
 .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); gap: var(--sp-5); align-items: start; }
 .split.rev { grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); }
 .split > * { min-width: 0; }
-@media (max-width: 899px) { .split, .split.rev { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); } }
+@media (max-width: 899px) { .split, .split.rev { grid-template-columns: minmax(0, 1fr); gap: var(--sp-5); } }
 
 /* top bar */
 .topbar {
-  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
-  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  background: color-mix(in oklab, var(--bg) 86%, transparent);
   -webkit-backdrop-filter: saturate(1.2) blur(13px); backdrop-filter: saturate(1.2) blur(13px);
   border-bottom: 1px solid var(--line);
 }
-.topbar .wrap { display: flex; align-items: center; gap: var(--sp-4); min-height: 55px; }
-.brand { display: inline-flex; align-items: baseline; gap: var(--sp-2); text-decoration: none; color: var(--ink); font: 500 var(--fs-0)/1 var(--font-mono); letter-spacing: -0.01em; }
-.brand-phi { font: 700 var(--fs-1)/1 var(--font-text); color: var(--accent-ink); }
-.nav { display: flex; gap: var(--sp-4); margin-left: auto; }
-.nav a { color: var(--ink-2); text-decoration: none; font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; padding-block: var(--sp-2); border-bottom: 1px solid transparent; transition: color var(--t-1) var(--ease), border-color var(--t-1) var(--ease); }
-.nav a:hover { color: var(--ink); border-color: var(--accent); }
-.tools { display: flex; gap: var(--sp-2); }
-.nav + .tools { margin-left: var(--sp-2); }
+.topbar .wrap { display: flex; align-items: center; gap: var(--sp-5); min-height: 60px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 1.0625rem; font-weight: 600; letter-spacing: -0.015em; }
+.brand-mark { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: var(--accent); }
+.brand-mark svg { width: 10px; height: 10px; margin-left: 2px; fill: var(--on-accent); }
+.nav { display: flex; align-items: center; gap: var(--sp-5); margin-left: auto; }
+.nav a { color: var(--ink-2); text-decoration: none; font-size: var(--fs-sm); font-weight: 500; padding-block: var(--sp-2); transition: color var(--t-1) var(--ease); }
+.nav a:hover { color: var(--ink); }
+.nav .ext::after { content: " ↗"; color: var(--ink-3); }
 .icon-btn {
-  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
-  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
-  transition: background-color var(--t-1) var(--ease), border-color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
+  display: inline-grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%;
+  border: 0; background: transparent; color: var(--ink-2);
+  transition: background-color var(--t-1) var(--ease), color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
 }
-.icon-btn:hover { border-color: var(--ink-3); }
+.icon-btn:hover { background: var(--surface-2); color: var(--ink); }
 .icon-btn:active { transform: scale(0.94); }
-.icon-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .icon-btn svg { width: 18px; height: 18px; }
 .theme-icon .sun, .theme-icon .moon { transform-origin: 12px 12px; transition: transform var(--t-4) var(--ease), opacity var(--t-3) var(--ease); }
 .theme-icon .moon { opacity: 0; transform: rotate(-89deg) scale(0.618); }
 .is-dark .theme-icon .sun { opacity: 0; transform: rotate(89deg) scale(0.618); }
 .is-dark .theme-icon .moon { opacity: 1; transform: none; }
-@media (max-width: 859px) { .nav { display: none; } .tools, .nav + .tools { margin-left: auto; } }
-@media (max-width: 639px) { .hero .specs { display: none; } .hero { padding-block: var(--sp-5) var(--sp-4); } }
+@media (max-width: 719px) { .nav { display: none; } .topbar .icon-btn { margin-left: auto; } }
 
 /* hero */
-.hero { padding-block: var(--sp-6) var(--sp-5); }
-.hero .split { align-items: end; }
-.hero h1 { font-size: clamp(var(--fs-4), 1.7rem + 5vw, var(--fs-6)); margin-block: var(--sp-3) var(--sp-4); }
-.hero h1 em { font-style: normal; color: var(--accent-ink); }
-.specs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-4); background: var(--surface); font-size: var(--fs-xs); }
-.specs dt { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); white-space: nowrap; }
-.specs dd { font-family: var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
-.specs .spec-title { grid-column: 1 / -1; margin-bottom: var(--sp-2); }
+.hero { padding-block: var(--sp-6) var(--sp-6); }
+.hero h1 { font-size: clamp(2.125rem, 1.2rem + 2.8vw, 3rem); font-weight: 600; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+.hero p { margin-top: var(--sp-4); max-width: 54ch; font-size: 1.125rem; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+@media (max-width: 639px) { .hero { padding-block: var(--sp-5) var(--sp-4); } .hero p { font-size: var(--fs-0); } }
 
 /* recommender */
-.tool { padding-bottom: var(--sp-7); }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4); padding: var(--sp-4); box-shadow: 0 1px 2px var(--shadow), 0 13px 34px -21px var(--shadow); }
-.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
-.panel h2 { font: 600 var(--fs-1)/1.2 var(--font-text); }
-.count-badge { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
-.text-btn { background: none; border: 0; padding: var(--sp-1) 0; color: var(--accent-ink); font-size: var(--fs-xs); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
-.text-btn:hover { text-decoration: underline; text-underline-offset: 0.2em; }
-.picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); min-height: 34px; }
+.tool { padding-bottom: var(--sp-7); scroll-margin-top: 60px; }
+.tool-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr);
+  grid-template-areas: "controls recs" "starters recs" "persona recs"; grid-template-rows: auto auto 1fr;
+  gap: var(--sp-5) var(--sp-6); align-items: start;
+}
+.tool-grid > * { min-width: 0; }
+.controls { grid-area: controls; }
+.starters { grid-area: starters; }
+.recs { grid-area: recs; }
+.persona { grid-area: persona; }
+@media (max-width: 899px) {
+  .tool-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "controls" "recs" "starters" "persona"; grid-template-rows: auto; gap: var(--sp-6); }
+}
+.block-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.count { margin-left: 2px; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
 .chip {
-  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%;
-  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); border-radius: var(--r-5);
-  background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent); color: var(--ink);
-  font-size: var(--fs-xs); line-height: 1.35; animation: chip-in var(--t-3) var(--ease) backwards;
+  display: inline-flex; align-items: center; gap: 7px; max-width: 100%; min-height: 32px; padding: 4px 11px 4px 13px;
+  border: 0; border-radius: var(--r-pill); background: var(--surface-2); color: var(--ink);
+  font-size: var(--fs-sm); line-height: 1.3; animation: chip-in var(--t-3) var(--ease) backwards;
+  transition: background-color var(--t-1) var(--ease);
 }
 .chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.chip svg { width: 13px; height: 13px; flex: none; opacity: 0.7; }
-.chip:hover svg { opacity: 1; }
-@keyframes chip-in { from { opacity: 0.382; transform: scale(0.882); } }
-.example-note { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); }
-.empty-picks { font-size: var(--fs-xs); color: var(--ink-2); padding-block: var(--sp-2); }
-.presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
-.preset {
-  border: 1px solid var(--line-2); background: transparent; border-radius: var(--r-5); padding: var(--sp-1) var(--sp-3);
-  font-size: var(--fs-xs); color: var(--ink-2); transition: border-color var(--t-1) var(--ease), color var(--t-1) var(--ease), background-color var(--t-1) var(--ease);
-}
-.preset:hover { color: var(--ink); border-color: var(--ink-3); }
-.preset[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
-.divider { border: 0; border-top: 1px solid var(--line); margin: var(--sp-4) 0; }
+.chip svg { width: 12px; height: 12px; flex: none; color: var(--ink-3); transition: color var(--t-1) var(--ease); }
+.chip:hover { background: color-mix(in oklab, var(--surface-2) 55%, var(--line-2)); }
+.chip:hover svg { color: var(--ink); }
+@keyframes chip-in { from { opacity: 0; transform: scale(0.92); } }
+.empty-picks, .note { font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.5; }
+.note { margin-top: var(--sp-3); }
+
+.finder { position: relative; margin-top: var(--sp-4); }
 .search { position: relative; }
-.search svg { position: absolute; left: var(--sp-3); top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.search svg { position: absolute; left: 17px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
 .search input {
-  width: 100%; padding: var(--sp-3) var(--sp-3) var(--sp-3) 2.618rem; border-radius: var(--r-3);
-  border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font-size: var(--fs-0); line-height: 1.4;
-  transition: border-color var(--t-1) var(--ease), box-shadow var(--t-2) var(--ease);
+  width: 100%; height: 52px; padding: 0 16px 0 46px; border-radius: 12px; border: 1px solid transparent;
+  background: var(--surface-2); color: var(--ink); font-size: var(--fs-0);
+  transition: border-color var(--t-1) var(--ease), background-color var(--t-1) var(--ease), box-shadow var(--t-2) var(--ease);
 }
 .search input::placeholder { color: var(--ink-3); }
-.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent); }
-.result-meta { display: flex; justify-content: space-between; gap: var(--sp-3); margin-block: var(--sp-3) var(--sp-2); font-size: var(--fs-xs); color: var(--ink-2); }
-.results { max-height: 610px; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--sp-2)); padding-inline: var(--sp-2); scrollbar-width: thin; }
-.row {
-  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center;
-  padding: var(--sp-2); border-radius: var(--r-3); transition: background-color var(--t-1) var(--ease);
+.search input::-webkit-search-cancel-button {
+  -webkit-appearance: none; appearance: none; width: 18px; height: 18px; margin-left: 8px; cursor: pointer; background: var(--ink-3);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4.5 4.5l7 7M11.5 4.5l-7 7' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-.row:hover, .row:focus-within { background: var(--surface-2); }
-.row.is-picked { background: color-mix(in oklab, var(--accent-soft) 70%, transparent); }
-.row-main { display: contents; }
-.row-title { font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
-.row-sub { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
-.row-actions { display: flex; gap: var(--sp-1); }
-.btn-add, .btn-sim {
-  display: inline-flex; align-items: center; gap: var(--sp-1); height: 34px; padding: 0 var(--sp-3);
-  border-radius: var(--r-5); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
-  font-size: var(--fs-xs); font-weight: 500; white-space: nowrap;
-  transition: background-color var(--t-1) var(--ease), border-color var(--t-1) var(--ease), color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
+.search input::-webkit-search-cancel-button:hover { background: var(--ink); }
+.search input:hover { border-color: var(--line-2); }
+.search input:focus { outline: none; background: var(--surface); border-color: var(--focus); box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 18%, transparent); }
+.results-panel {
+  position: absolute; z-index: 15; left: 0; right: 0; top: calc(100% + 8px);
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4); overflow: hidden;
+  box-shadow: 0 1px 2px var(--shadow), 0 21px 55px -21px var(--shadow);
+  animation: drop-in var(--t-2) var(--ease);
 }
-.btn-add:active, .btn-sim:active { transform: scale(0.94); }
-.btn-add:hover, .btn-sim:hover { border-color: var(--ink-3); }
-.btn-add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.btn-add svg, .btn-sim svg { width: 14px; height: 14px; }
-.btn-sim { width: 34px; padding: 0; justify-content: center; }
-.no-results { padding: var(--sp-4) var(--sp-2); color: var(--ink-2); font-size: var(--fs-xs); }
+@keyframes drop-in { from { opacity: 0; transform: translateY(-5px); } }
+.result-meta { display: flex; justify-content: space-between; gap: var(--sp-3); padding: 12px 16px 6px; font-size: var(--fs-xs); color: var(--ink-3); }
+.results { max-height: min(400px, 52vh); overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 6px; scrollbar-width: thin; }
+.row { display: flex; align-items: center; gap: 2px; }
+.row-btn {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: var(--sp-3); padding: 9px 10px;
+  border: 0; border-radius: var(--r-3); background: transparent; text-align: left;
+  transition: background-color var(--t-1) var(--ease);
+}
+.row-btn:hover, .row-btn:focus-visible { background: var(--surface-2); }
+.row-text { flex: 1; min-width: 0; }
+.row-title { display: block; font-weight: 500; line-height: 1.35; overflow-wrap: anywhere; }
+.row-sub { display: block; margin-top: 1px; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.4; }
+.row-state { display: inline-flex; align-items: center; gap: 5px; flex: none; font-size: var(--fs-xs); font-weight: 500; color: var(--ink-3); transition: color var(--t-1) var(--ease); }
+.row-state svg { width: 14px; height: 14px; }
+.row-btn:hover .row-state { color: var(--ink); }
+.row-btn[aria-pressed="true"] .row-state { color: var(--accent-ink); }
+.sim-btn { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--ink-3); transition: background-color var(--t-1) var(--ease), color var(--t-1) var(--ease); }
+.sim-btn:hover { background: var(--surface-2); color: var(--ink); }
+.sim-btn svg { width: 16px; height: 16px; }
+.no-results { padding: var(--sp-3) 10px var(--sp-4); color: var(--ink-3); font-size: var(--fs-sm); }
 
-/* posters: golden rectangles with their spiral */
-.poster {
-  position: relative; overflow: hidden; aspect-ratio: 1 / 1.618; max-width: 100%; border-radius: var(--r-3);
-  background-color: #2a2d35;
-  background-image:
-    radial-gradient(120% 61.8% at 61.8% 0%, oklch(0.62 var(--c, 0.11) var(--h, 250) / 0.55), transparent 61.8%),
-    linear-gradient(162deg, oklch(calc(0.5 + var(--j, 0)) var(--c, 0.11) var(--h, 250)) 0%, oklch(0.32 calc(var(--c, 0.11) * 0.8) var(--h, 250)) 61.8%, oklch(0.19 calc(var(--c, 0.11) * 0.5) var(--h, 250)) 100%);
-  color: var(--poster-ink); isolation: isolate;
+.presets-label { margin-bottom: var(--sp-2); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.preset {
+  min-height: 32px; padding: 4px 14px; border: 1px solid var(--line-2); border-radius: var(--r-pill); background: transparent;
+  color: var(--ink-2); font-size: var(--fs-sm); line-height: 1.3;
+  transition: border-color var(--t-1) var(--ease), color var(--t-1) var(--ease), background-color var(--t-1) var(--ease);
 }
-.poster .spiral { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--poster-ink); opacity: 0.16; z-index: -1; transition: opacity var(--t-3) var(--ease); }
-.thumb { width: 34px; height: 55px; border-radius: var(--r-1); flex: none; aspect-ratio: auto; }
-.thumb .spiral { opacity: 0.22; }
-.poster-title {
-  position: absolute; left: 9%; right: 9%; bottom: 9%;
-  font: 800 var(--pt, var(--fs-1))/0.98 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em;
-  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
-  text-shadow: 0 1px 13px rgb(0 0 0 / 0.35);
-}
-.poster-top { position: absolute; left: 9%; right: 9%; top: 7%; display: flex; justify-content: space-between; font: 500 var(--fs-xs)/1 var(--font-mono); letter-spacing: 0.06em; opacity: 0.85; }
+.preset:hover { color: var(--ink); border-color: var(--ink-3); }
+.preset[aria-pressed="true"] { background: var(--accent-soft); border-color: color-mix(in oklab, var(--accent) 65%, transparent); color: var(--accent-ink); }
 
-/* persona strip */
-.persona-strip { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-4); background: var(--surface); border: 1px solid var(--line); margin-bottom: var(--sp-5); }
-.persona-strip > * { min-width: 0; }
-.persona-name { font: 800 var(--fs-3)/0.98 var(--font-display); text-transform: uppercase; margin-block: var(--sp-2); text-wrap: balance; }
-.persona-why { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.55; }
-.persona-why b { color: var(--ink); font-weight: 600; }
-@media (max-width: 639px) { .persona-strip { grid-template-columns: minmax(0, 1fr); } }
+/* persona */
+.persona { padding-top: var(--sp-5); border-top: 1px solid var(--line); }
+.persona-name { margin-top: 6px; font-size: var(--fs-1); font-weight: 600; letter-spacing: -0.012em; line-height: 1.3; text-wrap: balance; }
+.persona-why { margin-top: var(--sp-2); font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
+.persona-why b { color: var(--ink); }
+.persona-more { margin-top: var(--sp-3); }
+.persona-more summary { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; list-style: none; font-size: var(--fs-sm); font-weight: 500; color: var(--ink); border-radius: var(--r-1); }
+.persona-more summary::-webkit-details-marker { display: none; }
+.persona-more summary::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); transition: transform var(--t-2) var(--ease); }
+.persona-more[open] summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.persona-detail { padding-top: var(--sp-3); }
+.persona-detail .label { margin: var(--sp-4) 0 var(--sp-2); }
+table.mini { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+table.mini th, table.mini td { padding: 6px 0; border-bottom: 1px solid var(--line); text-align: right; font-weight: 400; }
+table.mini th:first-child { text-align: left; }
+table.mini thead th { color: var(--ink-3); font-weight: 500; }
+table.mini tbody th { color: var(--ink); font-weight: 500; }
 
 /* recommendations */
 .recs { container-type: inline-size; }
-.recs-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }
-.recs-head h2 { font: 800 var(--fs-3)/1 var(--font-display); text-transform: uppercase; }
-.recs-sub { font-size: var(--fs-xs); color: var(--ink-2); max-width: 46ch; }
-.rec-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
-.rec { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start; animation: rise var(--t-3) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 34ms); }
-.rec .poster { width: 55px; border-radius: var(--r-2); }
-.rec .poster-title, .rec .poster-top { display: none; }
-.rec-rank { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
-.rec-title { font: 600 var(--fs-0)/1.3 var(--font-text); margin-top: 3px; overflow-wrap: anywhere; }
-.rec-meta { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
-.rec-why { font-size: var(--fs-xs); line-height: 1.4; margin-top: var(--sp-1); color: var(--ink-2); }
-.rec-why b { color: var(--ink); font-weight: 600; }
-.meter { position: relative; height: 3px; margin-top: var(--sp-2); border-radius: 2px; background: var(--line); overflow: hidden; }
-.meter span { position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 0) * 100%); background: var(--accent); border-radius: 2px; transition: width var(--t-4) var(--ease); }
-.rec-actions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-1); }
-@keyframes rise { from { opacity: 0.382; transform: translateY(8px); } }
-@container (min-width: 600px) {
-  .rec-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-3); }
-  .rec { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-  .rec-actions { flex-direction: row; align-items: center; }
-  .rec .poster { width: 100%; border-radius: var(--r-3); transition: transform var(--t-3) var(--ease), box-shadow var(--t-3) var(--ease); }
-  .rec:hover .poster { transform: translateY(-3px); box-shadow: 0 13px 21px -13px var(--shadow); }
-  .rec .poster-title, .rec .poster-top { display: block; }
-  .rec .poster-top { display: flex; }
-  .rec .rec-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .rec .rec-rank { display: none; }
+.recs-head { margin-bottom: var(--sp-4); }
+.recs-sub { margin-top: 2px; font-size: var(--fs-sm); color: var(--ink-3); text-wrap: pretty; }
+.rec-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+.rec { position: relative; display: flex; align-items: center; gap: var(--sp-2); animation: rise var(--t-3) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 34ms); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+.rec-open {
+  flex: 1; min-width: 0; display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: var(--sp-3); align-items: center;
+  padding: 6px; border: 0; border-radius: var(--r-3); background: none; color: inherit; text-align: left;
+  transition: background-color var(--t-1) var(--ease);
 }
-.state-msg { padding: var(--sp-5) var(--sp-4); border: 1px dashed var(--line-2); border-radius: var(--r-4); color: var(--ink-2); font-size: var(--fs-xs); }
-.skeleton .poster { background: var(--surface-2); }
-.skeleton .bar { height: 10px; border-radius: 5px; background: var(--surface-2); margin-top: var(--sp-2); }
+.rec-open:hover { background: var(--surface-2); }
+.rec .poster { width: 44px; border-radius: var(--r-2); }
+.rec .poster-text { display: none; }
+.rec-title { display: block; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.rec-meta { display: block; font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.4; margin-top: 1px; }
+.rec-why { display: block; font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.45; margin-top: 2px; }
+.rec-why b { color: var(--ink); font-weight: 500; }
+.rec-add {
+  display: grid; place-items: center; flex: none; width: 32px; height: 32px; padding: 0; border-radius: 50%;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2);
+  transition: background-color var(--t-1) var(--ease), color var(--t-1) var(--ease), border-color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
+}
+.rec-add:hover { color: var(--ink); border-color: var(--ink-3); }
+.rec-add:active { transform: scale(0.92); }
+.rec-add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.rec-add svg { width: 14px; height: 14px; }
+@container (min-width: 480px) {
+  .rec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-5); }
+}
+@container (min-width: 640px) {
+  .rec-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-4); }
+  .rec { display: block; }
+  .rec-open { display: block; width: 100%; padding: 0; border-radius: var(--r-3); }
+  .rec-open:hover { background: none; }
+  .rec .poster { width: 100%; border-radius: var(--r-3); transition: transform var(--t-3) var(--ease), box-shadow var(--t-3) var(--ease); }
+  .rec-open:hover .poster { transform: translateY(-2px); box-shadow: 0 13px 21px -13px var(--shadow), inset 0 0 0 1px color-mix(in oklab, var(--ink) 7%, transparent); }
+  .rec .poster-text { display: block; }
+  .rec-title, .rec-meta { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rec-why { margin-top: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .rec-add {
+    position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; border-color: transparent;
+    background: color-mix(in oklab, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  }
+  .rec-add:hover { background: var(--surface); border-color: transparent; }
+  .rec-add svg { width: 13px; height: 13px; }
+}
+.skeleton .poster { background: var(--surface-2); box-shadow: none; }
+.skeleton .bar { display: block; height: 9px; border-radius: 5px; background: var(--surface-2); margin-top: 7px; }
+.skeleton .rec-open { cursor: default; }
 
-/* sections */
-.section { padding-block: var(--sp-7); border-top: 1px solid var(--line); scroll-margin-top: 55px; }
-.section-head { display: grid; gap: var(--sp-4); margin-bottom: var(--sp-6); }
-.section-head .eyebrow { color: var(--accent-ink); margin-bottom: var(--sp-3); }
+/* posters: quiet 1 : 1.618 cards tinted by genre */
+.poster {
+  position: relative; display: block; overflow: hidden; aspect-ratio: 1 / 1.618; max-width: 100%; border-radius: var(--r-3);
+  background-color: var(--surface-2);
+  background-image: linear-gradient(172deg,
+    oklch(var(--pl-top) calc(var(--pc) * var(--c, 1)) var(--h, 250)),
+    oklch(var(--pl-bot) calc(var(--pc) * var(--c, 1) * 1.35) var(--h, 250)));
+  color: oklch(var(--pl-ink) calc(var(--pc) * var(--c, 1)) var(--h, 250));
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.poster-text { position: absolute; left: 10%; right: 10%; bottom: 8%; }
+.poster-meta { display: block; margin-bottom: 5px; font-size: 0.6875rem; font-weight: 500; line-height: 1.2; opacity: 0.78; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.poster-title { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; font-size: var(--pt, 1rem); font-weight: 600; line-height: 1.18; letter-spacing: -0.012em; overflow-wrap: break-word; }
 
-figure.fig { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4); padding: var(--sp-4); min-width: 0; }
+/* insights */
+.insights { padding-block: var(--sp-7); background: var(--bg-alt); border-top: 1px solid var(--line); scroll-margin-top: 60px; }
+.section-title { font-size: var(--fs-3); font-weight: 600; letter-spacing: -0.025em; line-height: 1.12; text-wrap: balance; }
+.section-lead { margin-top: var(--sp-3); max-width: var(--measure); color: var(--ink-2); font-size: 1.0625rem; line-height: 1.6; text-wrap: pretty; }
+.stats { display: flex; flex-wrap: wrap; gap: var(--sp-4) var(--sp-6); margin-top: var(--sp-5); }
+.stats div { display: flex; flex-direction: column-reverse; }
+.stats dt { margin-top: 2px; font-size: var(--fs-xs); color: var(--ink-3); }
+.stats dd { font-size: var(--fs-2); font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.itabs { display: flex; gap: var(--sp-5) clamp(var(--sp-4), 4vw, var(--sp-5)); margin-top: var(--sp-6); overflow-x: auto; scrollbar-width: none; box-shadow: inset 0 -1px 0 var(--line); }
+.itabs::-webkit-scrollbar { display: none; }
+.itab { position: relative; flex: none; padding: 4px 0 14px; border: 0; background: none; color: var(--ink-3); font-size: var(--fs-0); font-weight: 500; transition: color var(--t-1) var(--ease); }
+.itab:hover { color: var(--ink); }
+.itab[aria-selected="true"] { color: var(--ink); }
+.itab::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; border-radius: 2px; background: var(--accent); transform: scaleX(0); transition: transform var(--t-3) var(--ease); }
+.itab[aria-selected="true"]::after { transform: none; }
+.itab:focus-visible { outline-offset: -2px; }
+.ipanel { padding-top: var(--sp-6); animation: fade-in var(--t-3) var(--ease); }
+@keyframes fade-in { from { opacity: 0; } }
+.ipanel:focus-visible { outline-offset: 8px; }
+.panel-head { max-width: var(--measure); margin-bottom: var(--sp-5); }
+.panel-title { font-size: var(--fs-2); font-weight: 600; letter-spacing: -0.02em; line-height: 1.2; text-wrap: balance; }
+.panel-lead { margin-top: var(--sp-3); color: var(--ink-2); line-height: 1.65; text-wrap: pretty; }
+.panel-lead strong { color: var(--ink); }
+
+figure.fig { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4); padding: var(--sp-5); min-width: 0; }
+@media (max-width: 639px) { figure.fig { padding: var(--sp-4); } }
 .fig-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }
-.fig-title { font: 600 var(--fs-0)/1.35 var(--font-text); }
-.fig-sub { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; margin-top: 2px; max-width: 60ch; }
-.fig-note { font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--sp-4); line-height: 1.55; }
-.table-btn { flex: none; }
+.fig-title { font-size: var(--fs-0); font-weight: 600; line-height: 1.4; }
+.fig-sub { margin-top: 2px; max-width: 60ch; font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.5; }
+.fig-sub b { color: var(--ink-2); }
+.fig-note { margin-top: var(--sp-4); font-size: var(--fs-sm); color: var(--ink-3); line-height: 1.55; }
+.fig-note b { color: var(--ink); }
 .table-wrap { overflow-x: auto; margin-top: var(--sp-4); border-top: 1px solid var(--line); }
 table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
 table.data th, table.data td { text-align: right; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); white-space: nowrap; }
 table.data th:first-child, table.data td:first-child { text-align: left; white-space: normal; min-width: 10rem; }
-table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+table.data th { font-weight: 500; color: var(--ink-3); }
 
 .legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-xs); color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: var(--sp-2); }
@@ -358,10 +429,15 @@ table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--in
 .legend i.dot { width: 8px; height: 8px; border-radius: 50%; }
 .legend i.ring { width: 10px; height: 10px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--k); }
 
+.facts { display: grid; gap: var(--sp-5); align-content: start; padding-top: var(--sp-2); }
+.fact h4 { margin-bottom: 6px; font-size: var(--fs-0); font-weight: 600; line-height: 1.4; }
+.fact p { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.65; }
+.fact b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
 /* HTML bar charts */
 .hbar { position: relative; }
 .hbar-axis, .hbar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr) 4.236rem; gap: var(--sp-3); align-items: center; }
-.hbar-axis { height: 21px; font: 400 var(--fs-xs)/1 var(--font-text); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hbar-axis { height: 21px; font-size: var(--fs-xs); line-height: 1; color: var(--ink-3); font-variant-numeric: tabular-nums; }
 .hbar-ticks { position: relative; height: 100%; }
 .hbar-ticks span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
 .hbar-ticks span:first-child { transform: none; }
@@ -373,17 +449,18 @@ table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--in
 .hbar-row { position: relative; min-height: 34px; padding-block: var(--sp-1); border-radius: var(--r-2); }
 .hbar-row:hover, .hbar-row.is-focus { background: color-mix(in oklab, var(--surface-2) 70%, transparent); }
 .hbar-label { font-size: var(--fs-xs); line-height: 1.3; color: var(--ink); padding-left: var(--sp-2); }
-.hbar-label small { display: block; color: var(--ink-2); font-size: 0.7rem; letter-spacing: 0.02em; }
+.hbar-label small { display: block; color: var(--ink-3); font-size: 0.75rem; }
 .hbar-track { position: relative; height: 13px; }
 .hbar-bar { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v, 0) * 100%); background: var(--k, var(--s1)); border-radius: 0 4px 4px 0; transition: width var(--t-4) var(--ease), background-color var(--t-2) var(--ease); }
-.hbar-row.is-muted .hbar-bar { background: color-mix(in oklab, var(--k, var(--s1)) 45%, var(--surface)); }
+#rmse-chart .hbar-axis, #rmse-chart .hbar-row, #rmse-chart .hbar-grid { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 3.4rem; }
+.hbar-row.is-muted .hbar-bar { background: color-mix(in oklab, var(--k, var(--s1)) 42%, var(--surface)); }
 .hbar-ci { position: absolute; top: 50%; height: 0; border-top: 1.5px solid var(--ink); left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); transition: left var(--t-4) var(--ease), width var(--t-4) var(--ease); }
 .hbar-ci::before, .hbar-ci::after { content: ""; position: absolute; top: -5px; height: 9px; border-left: 1.5px solid var(--ink); }
 .hbar-ci::before { left: 0; }
 .hbar-ci::after { right: 0; }
-.hbar-value { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink); text-align: right; padding-right: var(--sp-2); font-variant-numeric: tabular-nums; }
-.tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); padding: 3px; border-radius: var(--r-5); background: var(--surface-2); width: fit-content; max-width: 100%; }
-.tab { border: 0; background: transparent; border-radius: var(--r-5); padding: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); transition: background-color var(--t-2) var(--ease), color var(--t-2) var(--ease); }
+.hbar-value { font-size: var(--fs-xs); font-weight: 500; line-height: 1; color: var(--ink); text-align: right; padding-right: var(--sp-2); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 3px; border-radius: var(--r-pill); background: var(--surface-2); width: fit-content; max-width: 100%; }
+.tab { border: 0; background: transparent; border-radius: var(--r-pill); padding: 4px 13px; font-size: var(--fs-xs); color: var(--ink-2); transition: background-color var(--t-2) var(--ease), color var(--t-2) var(--ease); }
 .tab:hover { color: var(--ink); }
 .tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px var(--shadow); font-weight: 500; }
 
@@ -391,19 +468,19 @@ table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--in
 .vbars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; height: 144px; border-bottom: 1px solid var(--axis); }
 .vbar { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
 .vbar i { display: block; width: 61.8%; height: calc(var(--v) * 100%); background: var(--s1); border-radius: 4px 4px 0 0; }
-.vbar b { font: 500 var(--fs-xs)/1 var(--font-mono); margin-bottom: var(--sp-1); font-variant-numeric: tabular-nums; }
-.vbar-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); text-align: center; font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--sp-2); }
+.vbar b { margin-bottom: var(--sp-1); font-size: var(--fs-xs); font-weight: 500; line-height: 1; font-variant-numeric: tabular-nums; }
+.vbar-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); margin-top: var(--sp-2); text-align: center; font-size: var(--fs-xs); color: var(--ink-3); }
 
 /* svg charts */
 .chart { position: relative; width: 100%; }
 .chart svg { display: block; width: 100%; overflow: visible; }
-.chart text { fill: var(--ink-2); font: 400 12px var(--font-text); font-variant-numeric: tabular-nums; }
+.chart text { fill: var(--ink-3); font: 400 12px var(--font-sans); font-variant-numeric: tabular-nums; }
 .chart .grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
 .chart .axis-line { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
-.chart .axis-title { fill: var(--ink-2); font-size: 12px; }
+.chart .axis-title { fill: var(--ink-3); font-size: 12px; }
 .chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .chart .marker { stroke: var(--surface); stroke-width: 2; }
-.chart .area { opacity: 0.16; }
+.chart .area { opacity: 0.14; }
 .chart .crosshair { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
 .chart .ref { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 4; fill: none; }
 .chart .annot { fill: var(--ink-2); font-size: 12px; }
@@ -411,59 +488,55 @@ table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--in
 .chart .chosen-band { fill: var(--accent-soft); }
 .chart .hit { fill: transparent; }
 .small-multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
-.small-multiples h4 { font: 500 var(--fs-xs)/1.35 var(--font-text); color: var(--ink); margin-bottom: var(--sp-2); }
-.small-multiples h4 small { display: block; color: var(--ink-2); font-weight: 400; }
+.small-multiples h4 { margin-bottom: var(--sp-2); font-size: var(--fs-xs); font-weight: 500; line-height: 1.35; color: var(--ink); }
+.small-multiples h4 small { display: block; color: var(--ink-3); font-weight: 400; }
 @media (max-width: 719px) { .small-multiples { grid-template-columns: minmax(0, 1fr); } }
 
 /* heatmap */
 .heat-scroll { overflow-x: auto; padding-bottom: var(--sp-2); }
 .heat { display: grid; grid-template-columns: 11rem repeat(18, minmax(26px, 1fr)); gap: 2px; min-width: 640px; font-size: var(--fs-xs); }
-.heat .col-label { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; align-self: end; color: var(--ink-2); padding-block: var(--sp-2); white-space: nowrap; line-height: 1; }
+.heat .col-label { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; align-self: end; padding-block: var(--sp-2); color: var(--ink-3); white-space: nowrap; line-height: 1; }
 .heat .row-label { align-self: center; padding-right: var(--sp-2); line-height: 1.25; color: var(--ink); }
-.heat .row-label.is-you::after { content: "you"; margin-left: var(--sp-1); font: 500 10px/1 var(--font-mono); text-transform: uppercase; padding: 2px 4px; border-radius: 3px; background: var(--accent); color: var(--on-accent); vertical-align: 1px; }
-.heat .cell { height: 34px; border-radius: 3px; display: grid; place-items: center; font: 500 10.5px/1 var(--font-mono); color: transparent; transition: outline-color var(--t-1) var(--ease); outline: 2px solid transparent; outline-offset: -2px; }
+.heat .row-label.is-you::after { content: "You"; margin-left: 6px; padding: 2px 6px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font-size: 10px; font-weight: 600; line-height: 1; vertical-align: 1px; }
+.heat .cell { height: 34px; border-radius: 3px; display: grid; place-items: center; font-size: 10.5px; font-weight: 500; line-height: 1; color: transparent; font-variant-numeric: tabular-nums; outline: 2px solid transparent; outline-offset: -2px; transition: outline-color var(--t-1) var(--ease); }
 .heat .cell:hover { outline-color: var(--ink); }
-.heat .cell.strong { color: var(--poster-ink); }
-.heat-legend { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); }
+.heat .cell.strong { color: var(--on-fill); }
+.heat-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-3); }
 .heat-legend .ramp { width: 144px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
 
-/* personas */
-.persona-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-5); }
+/* persona cards */
+.persona-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-4); }
 @media (max-width: 1099px) { .persona-grid { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); } }
-.p-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-4); background: var(--surface); border: 1px solid var(--line); transition: border-color var(--t-3) var(--ease), box-shadow var(--t-3) var(--ease); }
-.p-card.is-you { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 13px 34px -21px var(--shadow); }
-.p-card .you-tag { position: absolute; top: calc(-1 * var(--sp-3)); left: var(--sp-4); font: 500 var(--fs-xs)/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-1); background: var(--accent); color: var(--on-accent); }
-.p-card h3 { font: 800 var(--fs-2)/0.98 var(--font-display); text-transform: uppercase; text-wrap: balance; }
-.p-share { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--ink-2); }
-.p-share b { font: 500 var(--fs-1)/1 var(--font-mono); color: var(--ink); }
+.p-card { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-4); background: var(--surface); border: 1px solid var(--line); transition: border-color var(--t-3) var(--ease), box-shadow var(--t-3) var(--ease); }
+.p-card.is-you { border-color: color-mix(in oklab, var(--accent) 75%, transparent); box-shadow: 0 0 0 1px color-mix(in oklab, var(--accent) 75%, transparent); }
+.p-card h3 { font-size: 1.0625rem; font-weight: 600; line-height: 1.3; letter-spacing: -0.008em; text-wrap: balance; }
+.you-tag { display: inline-block; margin-left: 6px; padding: 2px 7px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0; line-height: 1.3; vertical-align: 2px; }
+.p-share { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--ink-3); }
+.p-share b { font-size: var(--fs-1); font-weight: 600; color: var(--ink); letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
 .p-bar { height: 3px; border-radius: 2px; background: var(--line); }
 .p-bar i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--s1); border-radius: 2px; }
-.p-card dl { display: grid; gap: var(--sp-2); font-size: var(--fs-xs); }
-.p-card dt { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); font-size: 0.7rem; }
-.p-card dd { line-height: 1.45; }
-.lift-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
-.lift-tags span { padding: 1px var(--sp-2); border-radius: var(--r-1); background: var(--surface-2); font-variant-numeric: tabular-nums; }
-.two-figs { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-4); margin-top: var(--sp-4); align-items: start; }
+.p-card dl { display: grid; gap: var(--sp-3); font-size: var(--fs-xs); }
+.p-card dt { margin-bottom: 2px; color: var(--ink-3); font-weight: 500; }
+.p-card dd { color: var(--ink-2); line-height: 1.5; }
+.lift-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.lift-tags span { padding: 1px 7px; border-radius: var(--r-1); background: var(--surface-2); color: var(--ink); font-variant-numeric: tabular-nums; }
+.two-figs { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-5); margin-top: var(--sp-4); align-items: start; }
 @media (max-width: 899px) { .two-figs { grid-template-columns: minmax(0, 1fr); } }
-.facts { display: grid; gap: var(--sp-3); }
-.fact { padding: var(--sp-4); border-radius: var(--r-4); border: 1px solid var(--line); background: var(--surface); }
-.fact h4 { font: 600 var(--fs-0)/1.35 var(--font-text); margin-bottom: var(--sp-2); }
-.fact p { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6; }
-.fact b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.stack { display: grid; gap: var(--sp-4); min-width: 0; }
 
 /* movie map */
-.map-layout { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+.map-layout { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
 @media (max-width: 899px) { .map-layout { grid-template-columns: minmax(0, 1fr); } }
 .map-canvas-wrap { position: relative; }
-#map-canvas { display: block; width: 100%; aspect-ratio: 1.618 / 1; max-width: 100%; border-radius: var(--r-3); background: var(--bg); touch-action: manipulation; cursor: crosshair; }
-.cluster-list { display: grid; gap: 2px; max-height: 500px; overflow-y: auto; }
-.cluster-btn { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; width: 100%; text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-3); font-size: var(--fs-xs); line-height: 1.35; color: var(--ink); transition: background-color var(--t-1) var(--ease); }
-.cluster-btn:hover { background: var(--surface-2); }
+#map-canvas { display: block; width: 100%; aspect-ratio: 1.618 / 1; max-width: 100%; border-radius: var(--r-3); background: var(--surface); touch-action: manipulation; cursor: crosshair; }
+.cluster-list { display: grid; gap: 2px; max-height: 500px; overflow-y: auto; margin-top: var(--sp-2); }
+.cluster-btn { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; width: 100%; padding: var(--sp-2) var(--sp-3); border: 0; border-radius: var(--r-3); background: transparent; text-align: left; font-size: var(--fs-sm); line-height: 1.35; color: var(--ink); transition: background-color var(--t-1) var(--ease); }
+.cluster-btn:hover { background: var(--surface); }
 .cluster-btn i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); transition: background-color var(--t-2) var(--ease), transform var(--t-2) var(--ease); }
-.cluster-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--s1) 12%, transparent); }
+.cluster-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--s1) 11%, var(--surface)); }
 .cluster-btn[aria-pressed="true"] i { background: var(--s1); transform: scale(1.3); }
-.cluster-btn small { display: block; color: var(--ink-2); }
-.cluster-btn .n { font-family: var(--font-mono); color: var(--ink-2); }
+.cluster-btn small { display: block; font-size: var(--fs-xs); color: var(--ink-3); }
+.cluster-btn .n { font-size: var(--fs-xs); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 /* tooltip */
 .tip {
@@ -479,39 +552,44 @@ table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--in
 .tip small { color: color-mix(in oklab, var(--bg) 70%, var(--ink)); }
 
 /* method */
-.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-3); counter-reset: step; }
-.step { padding: var(--sp-4); border-top: 2px solid var(--ink); background: var(--surface); border-radius: 0 0 var(--r-3) var(--r-3); }
-.step h3 { display: flex; gap: var(--sp-2); align-items: baseline; font: 600 var(--fs-0)/1.3 var(--font-text); margin-bottom: var(--sp-2); }
-.step h3::before { counter-increment: step; content: counter(step); font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--accent-ink); }
-.step p { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6; }
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: var(--sp-5); counter-reset: step; }
+.step { padding-top: var(--sp-4); border-top: 1px solid var(--line-2); }
+.step h3 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; font-size: var(--fs-0); font-weight: 600; line-height: 1.4; }
+.step h3::before { counter-increment: step; content: counter(step, decimal-leading-zero); font-size: var(--fs-xs); font-weight: 600; color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.step p { font-size: var(--fs-sm); color: var(--ink-2); line-height: 1.65; }
 .step b { color: var(--ink); font-weight: 600; }
 
-footer { border-top: 1px solid var(--line); padding-block: var(--sp-6) var(--sp-7); font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.7; }
+footer { padding-block: var(--sp-6) var(--sp-7); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.7; }
 footer .split { gap: var(--sp-5); }
 footer p + p { margin-top: var(--sp-3); }
+footer b { color: var(--ink); }
 
 /* similar-movies sheet */
 dialog.sheet {
-  margin: 0 0 0 auto; padding: 0; border: 0; height: 100%; max-height: 100%; width: min(29.5rem, 100%); max-width: 100%;
+  margin: 0 0 0 auto; padding: 0; border: 0; height: 100%; max-height: 100%; width: min(32rem, 100%); max-width: 100%;
   background: var(--surface); color: var(--ink); box-shadow: -21px 0 55px -21px var(--shadow);
 }
 dialog.sheet[open] { animation: sheet-in var(--t-3) var(--ease); }
 dialog.sheet.closing { animation: sheet-out var(--t-2) var(--ease-io) forwards; }
-dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
-@keyframes sheet-in { from { transform: translateX(38.2%); opacity: 0.382; } }
+dialog.sheet::backdrop { background: rgb(8 9 12 / 0.4); }
+@keyframes sheet-in { from { transform: translateX(38.2%); opacity: 0; } }
 @keyframes sheet-out { to { transform: translateX(38.2%); opacity: 0; } }
-.sheet-inner { display: flex; flex-direction: column; height: 100%; padding: calc(var(--sp-4) + env(safe-area-inset-top, 0px)) max(var(--sp-4), env(safe-area-inset-right, 0px)) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)) var(--sp-4); }
-.sheet-head { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start; padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
-.sheet-head .poster { width: 55px; border-radius: var(--r-2); }
-.sheet-head h2 { font: 800 var(--fs-2)/0.98 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; margin-top: 3px; }
-.sheet-head p { font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--sp-1); }
-.sheet-list { flex: 1; overflow-y: auto; padding-top: var(--sp-3); }
-.sheet-list .row { grid-template-columns: 34px minmax(0, 1fr) auto; }
-.sim-value { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
-.sheet-foot { padding-top: var(--sp-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--ink-2); }
+.sheet-inner { display: flex; flex-direction: column; height: 100%; padding: calc(var(--sp-5) + env(safe-area-inset-top, 0px)) max(var(--sp-5), env(safe-area-inset-right, 0px)) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)) var(--sp-5); }
+.sheet-head { display: grid; grid-template-columns: 52px minmax(0, 1fr) auto; gap: var(--sp-4); align-items: start; }
+.sheet-head .poster { width: 52px; border-radius: var(--r-2); }
+.sheet-head h2 { margin-top: 2px; font-size: 1.375rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; }
+.sheet-meta { margin-top: var(--sp-1); font-size: var(--fs-xs); color: var(--ink-3); }
+.sheet-bar { display: flex; justify-content: space-between; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); padding-bottom: var(--sp-3); border-bottom: 1px solid var(--line); }
+.pill-btn { display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 16px; border: 0; border-radius: var(--r-pill); background: var(--ink); color: var(--bg); font-size: var(--fs-sm); font-weight: 500; transition: background-color var(--t-1) var(--ease), color var(--t-1) var(--ease), transform var(--t-2) var(--ease); }
+.pill-btn:active { transform: scale(0.96); }
+.pill-btn[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent-ink); }
+.pill-btn svg { width: 14px; height: 14px; }
+.sheet-list { flex: 1; overflow-y: auto; margin-inline: -6px; padding-top: var(--sp-2); }
+.sheet-foot { padding-top: var(--sp-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--ink-3); line-height: 1.55; }
 @media (max-width: 639px) {
   dialog.sheet { margin: auto 0 0; width: 100%; height: auto; max-height: 89%; border-radius: var(--r-4) var(--r-4) 0 0; }
-  @keyframes sheet-in { from { transform: translateY(38.2%); opacity: 0.382; } }
+  .sheet-inner { padding: var(--sp-4) max(var(--sp-4), env(safe-area-inset-right, 0px)) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)) max(var(--sp-4), env(safe-area-inset-left, 0px)); }
+  @keyframes sheet-in { from { transform: translateY(38.2%); opacity: 0; } }
   @keyframes sheet-out { to { transform: translateY(38.2%); opacity: 0; } }
 }
 
@@ -521,16 +599,13 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
   *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
 }
 @media (forced-colors: active) {
-  .hbar-bar, .vbar i, .meter span, .p-bar i { background: CanvasText; }
+  .hbar-bar, .vbar i, .p-bar i { background: CanvasText; }
+  .itab[aria-selected="true"]::after { background: Highlight; }
 }
 </style>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
   <defs>
-    <symbol id="phi" viewBox="0 0 100 161.803" preserveAspectRatio="none">
-      <path id="phi-grid" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0.6" d=""></path>
-      <path id="phi-curve" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" d=""></path>
-    </symbol>
     <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
     <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
@@ -540,281 +615,258 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="#top" aria-label="movierec, back to top"><span class="brand-phi" aria-hidden="true">φ</span>movierec</a>
+    <a class="brand" href="#top" aria-label="movierec, back to top"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 2.6v10.8L13 8z"/></svg></span>movierec</a>
     <nav class="nav" aria-label="Sections">
       <a href="#recommend">Recommend</a>
-      <a href="#personas">Personas</a>
-      <a href="#map">Movie map</a>
-      <a href="#models">Models</a>
-      <a href="#data">Data</a>
-      <a href="#method">Method</a>
+      <a href="#insights">Inside the model</a>
+      <a class="ext" href="https://github.com/Shivam3754/Movie-Recommendation-System" target="_blank" rel="noopener">GitHub</a>
     </nav>
-    <div class="tools">
-      <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" title="Switch theme">
-        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
-          <g class="sun" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>
-          <g class="moon"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="currentColor"/></g>
-        </svg>
-      </button>
-    </div>
+    <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" title="Switch theme">
+      <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <g class="sun" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>
+        <g class="moon"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="currentColor"/></g>
+      </svg>
+    </button>
   </div>
 </header>
 
 <main id="top">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap split rev">
-      <div>
-        <p class="eyebrow">MovieLens 1M · EASE recommender · K-Means personas</p>
-        <h1 class="display" id="hero-title">What should you <em>watch</em> next?</h1>
-        <p class="lead">Pick a few movies you love. A model trained on a million real ratings suggests ten more, says which of your picks led to each one, and shows which of five taste personas you resemble.</p>
-      </div>
-      <div>
-        <dl class="specs" aria-label="Technical specifications">
-          <dt class="spec-title eyebrow">Technical specs</dt>
-          <dt>Ratings</dt><dd id="spec-ratings">1,000,209</dd>
-          <dt>Viewers</dt><dd id="spec-users">6,040</dd>
-          <dt>Movies</dt><dd id="spec-movies">3,706 rated</dd>
-          <dt>Collected</dt><dd>Apr 2000 to Feb 2003</dd>
-          <dt>Model</dt><dd id="spec-model">EASE, λ = 10,000</dd>
-          <dt>Test NDCG@10</dt><dd id="spec-ndcg">0.123</dd>
-        </dl>
-      </div>
+    <div class="wrap">
+      <h1 id="hero-title">What should you watch next?</h1>
+      <p>Pick a few movies you love. A model trained on a million real ratings suggests ten more and explains each one.</p>
     </div>
   </section>
 
-  <section class="tool" id="recommend" aria-label="Recommender" style="scroll-margin-top:55px">
-    <div class="wrap split">
-      <div class="panel">
-        <div class="panel-head">
-          <h2>Your picks <span class="count-badge" id="pick-count"></span></h2>
+  <section class="tool" id="recommend" aria-label="Recommender">
+    <div class="wrap tool-grid">
+      <div class="controls">
+        <div class="block-head">
+          <h2 class="block-title">Your picks <span class="count" id="pick-count"></span></h2>
           <button class="text-btn" id="clear-picks" type="button">Clear</button>
         </div>
         <div class="picks" id="picks" aria-live="polite"></div>
-        <p class="example-note" id="example-note" hidden>These are example picks. Search to add your own, or start from a sample taste.</p>
-        <div class="presets" id="presets" aria-label="Sample tastes"></div>
-        <hr class="divider">
-        <div class="search" role="search">
-          <label class="sr-only" for="q">Search movies</label>
-          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.6 12.6l4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
-          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Title, year or genre: matrix, 1994, noir" aria-describedby="result-meta" aria-controls="results">
+        <p class="note" id="example-note" hidden>Example picks to start you off. Search to add your own.</p>
+        <div class="finder" id="finder">
+          <div class="search" role="search">
+            <label class="sr-only" for="q">Search movies</label>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.6 12.6l4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search 3,883 movies: matrix, 1994, noir" aria-describedby="result-meta" aria-controls="results">
+          </div>
+          <div class="results-panel" id="results-panel" hidden>
+            <div class="result-meta" id="result-meta" aria-live="polite"><span id="result-label">Loading 3,883 movies…</span><span class="num" id="result-hint"></span></div>
+            <ul class="results" id="results" aria-label="Movies"></ul>
+          </div>
         </div>
-        <div class="result-meta" id="result-meta" aria-live="polite"><span id="result-label">Loading 3,883 movies…</span><span class="num" id="result-hint"></span></div>
-        <ul class="results" id="results" aria-label="Movies"></ul>
       </div>
 
-      <div>
-        <div class="persona-strip" id="persona-strip" aria-live="polite">
-          <div>
-            <p class="eyebrow">Your taste persona</p>
-            <p class="persona-name" id="persona-name">…</p>
-            <p class="persona-why" id="persona-why">Pick a movie to see which persona you resemble.</p>
-          </div>
-          <div>
-            <p class="eyebrow" style="margin-bottom:var(--sp-2)">Distance to each persona's centre</p>
+      <div class="starters">
+        <p class="label presets-label" id="presets-label">Or start from a taste</p>
+        <div class="presets" id="presets" role="group" aria-labelledby="presets-label"></div>
+      </div>
+
+      <section class="recs" id="recs" aria-labelledby="recs-title">
+        <div class="recs-head">
+          <h2 class="block-title" id="recs-title">Recommended for you</h2>
+          <p class="recs-sub" id="recs-sub">Loading the model…</p>
+        </div>
+        <ol class="rec-grid" id="rec-grid" aria-labelledby="recs-title"></ol>
+      </section>
+
+      <section class="persona" aria-labelledby="persona-label">
+        <div aria-live="polite">
+          <p class="label" id="persona-label">Your taste persona</p>
+          <p class="persona-name" id="persona-name">…</p>
+          <p class="persona-why" id="persona-why">Pick a movie to see which persona you resemble.</p>
+        </div>
+        <details class="persona-more" id="persona-more" hidden>
+          <summary>Why this persona?</summary>
+          <div class="persona-detail">
+            <div id="persona-lifts"></div>
+            <p class="label">Distance to the centre of each persona</p>
             <div id="persona-dist"></div>
           </div>
-        </div>
-        <div class="recs" id="recs">
-          <div class="recs-head">
-            <h2 id="recs-title">Recommended for you</h2>
-            <p class="recs-sub" id="recs-sub">Loading the model…</p>
-          </div>
-          <ol class="rec-grid" id="rec-grid" aria-labelledby="recs-title"></ol>
-        </div>
-      </div>
+        </details>
+      </section>
     </div>
   </section>
 
-  <section class="section" id="personas" aria-labelledby="personas-title">
+  <section class="insights" id="insights" aria-labelledby="insights-title">
     <div class="wrap">
-      <div class="section-head split">
-        <div>
-          <p class="eyebrow">User clustering</p>
-          <h2 class="display" id="personas-title">Five taste personas</h2>
-        </div>
-        <div>
-          <p class="lead">Every viewer is described by what they choose to watch: how much more or less than average they rate each of 18 genres, the average age of their movies, and their share of pre-1970 films. K-Means groups those 20 features after scaling and PCA to 8 components, which keep <strong id="pca-var">75%</strong> of the variance.</p>
-        </div>
+      <h2 class="section-title" id="insights-title">Inside the model</h2>
+      <p class="section-lead">The suggestions come from <span id="spec-model">EASE, λ = 10,000</span>, the model that ranked best on ratings held out from training. Here is the data, the clustering and the evaluation behind it.</p>
+      <dl class="stats">
+        <div><dt>Ratings</dt><dd id="spec-ratings">1,000,209</dd></div>
+        <div><dt>Viewers</dt><dd id="spec-users">6,040</dd></div>
+        <div><dt>Movies rated</dt><dd id="spec-movies">3,706</dd></div>
+        <div><dt>Test NDCG@10</dt><dd id="spec-ndcg">0.123</dd></div>
+      </dl>
+
+      <div class="itabs" id="itabs" role="tablist" aria-label="Topics">
+        <button class="itab" type="button" role="tab" id="tab-personas" data-tab="personas" aria-controls="panel-personas" aria-selected="true">Personas</button>
+        <button class="itab" type="button" role="tab" id="tab-models" data-tab="models" aria-controls="panel-models" aria-selected="false" tabindex="-1">Models</button>
+        <button class="itab" type="button" role="tab" id="tab-map" data-tab="map" aria-controls="panel-map" aria-selected="false" tabindex="-1">Map</button>
+        <button class="itab" type="button" role="tab" id="tab-data" data-tab="data" aria-controls="panel-data" aria-selected="false" tabindex="-1">Data</button>
+        <button class="itab" type="button" role="tab" id="tab-method" data-tab="method" aria-controls="panel-method" aria-selected="false" tabindex="-1">Method</button>
       </div>
-      <div class="persona-grid" id="persona-grid"></div>
 
-      <figure class="fig">
-        <div class="fig-head">
-          <div>
-            <figcaption class="fig-title">Genre lift by persona</figcaption>
-            <p class="fig-sub">Share of a persona's ratings in each genre compared with the average viewer. ×2 means twice as often; ×0.5 means half as often.</p>
-          </div>
-          <button class="text-btn table-btn" type="button" data-table="heat-table" aria-expanded="false">Show table</button>
+      <div class="ipanel" id="panel-personas" role="tabpanel" aria-labelledby="tab-personas" tabindex="0">
+        <div class="panel-head">
+          <h3 class="panel-title">Five taste personas</h3>
+          <p class="panel-lead">Every viewer is described by what they choose to watch: how much more or less than average they rate each of 18 genres, the average age of their movies, and their share of pre-1970 films. K-Means groups those 20 features after scaling and PCA to 8 components, which keep <strong id="pca-var">75%</strong> of the variance.</p>
         </div>
-        <div class="heat-scroll"><div class="heat" id="heat" role="img" aria-label="Heatmap of genre lift for each persona"></div></div>
-        <div class="heat-legend" aria-hidden="true"><span>×0.33</span><span class="ramp"></span><span>×3</span><span>· grey = same as the average viewer</span></div>
-        <div class="table-wrap" id="heat-table" hidden></div>
-      </figure>
+        <div class="persona-grid" id="persona-grid"></div>
 
-      <div class="two-figs">
         <figure class="fig">
           <div class="fig-head">
             <div>
-              <figcaption class="fig-title">Choosing k</figcaption>
-              <p class="fig-sub" id="k-sub">No criterion has a sharp optimum, so k comes from the average rank across silhouette, Calinski–Harabasz, Davies–Bouldin and bootstrap stability.</p>
+              <figcaption class="fig-title">Genre lift by persona</figcaption>
+              <p class="fig-sub">Share of a persona's ratings in each genre compared with the average viewer. ×2 means twice as often; ×0.5 means half as often.</p>
             </div>
-            <button class="text-btn table-btn" type="button" data-table="k-table" aria-expanded="false">Show table</button>
+            <button class="text-btn table-btn" type="button" data-table="heat-table" aria-expanded="false">Show table</button>
           </div>
-          <div class="small-multiples" id="k-charts"></div>
-          <div class="table-wrap" id="k-table" hidden></div>
+          <div class="heat-scroll"><div class="heat" id="heat" role="img" aria-label="Heatmap of genre lift for each persona"></div></div>
+          <div class="heat-legend" aria-hidden="true"><span>×0.33</span><span class="ramp"></span><span>×3</span><span>Grey means the same as the average viewer.</span></div>
+          <div class="table-wrap" id="heat-table" hidden></div>
         </figure>
-        <div class="facts" id="persona-facts"></div>
-      </div>
-    </div>
-  </section>
 
-  <section class="section" id="map" aria-labelledby="map-title">
-    <div class="wrap">
-      <div class="section-head split">
-        <div>
-          <p class="eyebrow">Movie clustering</p>
-          <h2 class="display" id="map-title">A map of <span id="map-count">2,514</span> movies</h2>
-        </div>
-        <div>
-          <p class="lead">Two movies sit close together when the same people rate them above their own average. Positions come from a 32-factor SVD of mean-centred ratings flattened to 2-D with t-SNE, and the 12 groups come from K-Means on the same factors.</p>
-        </div>
-      </div>
-      <div class="map-layout">
-        <figure class="fig">
-          <div class="fig-head">
-            <div class="legend" id="map-legend">
-              <span><i class="dot" style="--k:var(--dot)"></i>Movie</span>
-              <span><i class="dot" style="--k:var(--s1)"></i>Selected group</span>
-              <span><i class="ring" style="--k:var(--s2)"></i>Your picks</span>
-              <span><i class="ring" style="--k:var(--s3)"></i>Recommended for you</span>
-            </div>
-          </div>
-          <div class="map-canvas-wrap"><canvas id="map-canvas" role="img" aria-label="Scatter map of movies grouped by who rates them"></canvas></div>
-          <p class="fig-note" id="map-note">Hover or tap a dot to see the movie.</p>
-        </figure>
-        <div>
-          <p class="eyebrow" style="margin-bottom:var(--sp-3)">12 groups · tap to highlight</p>
-          <div class="cluster-list" id="cluster-list"></div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="models" aria-labelledby="models-title">
-    <div class="wrap">
-      <div class="section-head split">
-        <div>
-          <p class="eyebrow">Evaluation</p>
-          <h2 class="display" id="models-title">Which algorithm recommends best?</h2>
-        </div>
-        <div>
-          <p class="lead">Eleven models, one protocol. For every viewer the last 20% of their ratings are hidden, each model ranks the whole catalogue of 3,883 movies, and a hidden 4- or 5-star rating counts as a hit. Hyperparameters were tuned on a separate validation split carved from the training data.</p>
-        </div>
-      </div>
-      <div class="split rev">
-        <figure class="fig">
-          <div class="fig-head">
-            <div>
-              <figcaption class="fig-title" id="lb-title">Top-10 ranking quality on the test split</figcaption>
-              <p class="fig-sub" id="lb-sub">NDCG@10 with 95% bootstrap intervals over 5,968 viewers. Higher is better.</p>
-            </div>
-            <button class="text-btn table-btn" type="button" data-table="lb-table" aria-expanded="false">Show table</button>
-          </div>
-          <div class="tabs" role="tablist" aria-label="Metric" id="lb-tabs"></div>
-          <div class="hbar" id="leaderboard" style="margin-top:var(--sp-4)"></div>
-          <div class="table-wrap" id="lb-table" hidden></div>
-        </figure>
-        <div class="facts" id="model-facts"></div>
-      </div>
-      <div class="split" style="margin-top:var(--sp-4)">
-        <figure class="fig">
-          <div class="fig-head">
-            <div>
-              <figcaption class="fig-title">Rating prediction error</figcaption>
-              <p class="fig-sub">RMSE on the same held-out ratings, in stars. Lower is better.</p>
-            </div>
-            <button class="text-btn table-btn" type="button" data-table="rmse-table" aria-expanded="false">Show table</button>
-          </div>
-          <div class="hbar" id="rmse-chart"></div>
-          <div class="table-wrap" id="rmse-table" hidden></div>
-        </figure>
-        <figure class="fig">
-          <div class="fig-head">
-            <div>
-              <figcaption class="fig-title">New viewers: when does personalisation pay off?</figcaption>
-              <p class="fig-sub">NDCG@10 for 1,070 held-out viewers after their first n ratings.</p>
-            </div>
-            <button class="text-btn table-btn" type="button" data-table="cold-table" aria-expanded="false">Show table</button>
-          </div>
-          <div class="legend" id="cold-legend" style="margin-bottom:var(--sp-3)"></div>
-          <div class="chart" id="cold-chart"></div>
-          <p class="fig-note" id="cold-note"></p>
-          <div class="table-wrap" id="cold-table" hidden></div>
-        </figure>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="data" aria-labelledby="data-title">
-    <div class="wrap">
-      <div class="section-head split">
-        <div>
-          <p class="eyebrow">Exploratory analysis</p>
-          <h2 class="display" id="data-title">The data</h2>
-        </div>
-        <div>
-          <p class="lead" id="data-lead">MovieLens 1M holds 1,000,209 ratings from 1 to 5 stars, made by 6,040 people on 3,706 movies between April 2000 and February 2003. It was collected by GroupLens Research at the University of Minnesota.</p>
-        </div>
-      </div>
-      <div class="split rev">
-        <figure class="fig">
-          <div class="fig-head">
-            <div>
-              <figcaption class="fig-title" id="tail-title">A few movies get most of the attention</figcaption>
-              <p class="fig-sub">Cumulative share of all ratings, movies ordered from most to least rated.</p>
-            </div>
-            <button class="text-btn table-btn" type="button" data-table="tail-table" aria-expanded="false">Show table</button>
-          </div>
-          <div class="chart" id="tail-chart"></div>
-          <div class="table-wrap" id="tail-table" hidden></div>
-        </figure>
-        <div style="display:grid;gap:var(--sp-4)">
+        <div class="two-figs">
           <figure class="fig">
             <div class="fig-head">
               <div>
-                <figcaption class="fig-title">How people rate</figcaption>
-                <p class="fig-sub" id="dist-sub">Share of all ratings by star value.</p>
+                <figcaption class="fig-title">Choosing k</figcaption>
+                <p class="fig-sub" id="k-sub">No criterion has a sharp optimum, so k comes from the average rank across silhouette, Calinski–Harabasz, Davies–Bouldin and bootstrap stability.</p>
+              </div>
+              <button class="text-btn table-btn" type="button" data-table="k-table" aria-expanded="false">Show table</button>
+            </div>
+            <div class="small-multiples" id="k-charts"></div>
+            <div class="table-wrap" id="k-table" hidden></div>
+          </figure>
+          <div class="facts" id="persona-facts"></div>
+        </div>
+      </div>
+
+      <div class="ipanel" id="panel-models" role="tabpanel" aria-labelledby="tab-models" tabindex="0" hidden>
+        <div class="panel-head">
+          <h3 class="panel-title">Which algorithm recommends best?</h3>
+          <p class="panel-lead">Eleven models, one protocol. For every viewer the last 20% of their ratings are hidden, each model ranks the whole catalogue of 3,883 movies, and a hidden 4- or 5-star rating counts as a hit. Hyperparameters were tuned on a separate validation split carved from the training data.</p>
+        </div>
+        <div class="split rev">
+          <figure class="fig">
+            <div class="fig-head">
+              <div>
+                <figcaption class="fig-title" id="lb-title">Top-10 ranking quality on the test split</figcaption>
+                <p class="fig-sub" id="lb-sub">NDCG@10 with 95% bootstrap intervals over 5,968 viewers. Higher is better.</p>
+              </div>
+              <button class="text-btn table-btn" type="button" data-table="lb-table" aria-expanded="false">Show table</button>
+            </div>
+            <div class="tabs" role="tablist" aria-label="Metric" id="lb-tabs"></div>
+            <div class="hbar" id="leaderboard" style="margin-top:var(--sp-4)"></div>
+            <div class="table-wrap" id="lb-table" hidden></div>
+          </figure>
+          <div class="facts" id="model-facts"></div>
+        </div>
+        <div class="split" style="margin-top:var(--sp-4)">
+          <figure class="fig">
+            <div class="fig-head">
+              <div>
+                <figcaption class="fig-title">Rating prediction error</figcaption>
+                <p class="fig-sub">RMSE on the same held-out ratings, in stars. Lower is better.</p>
+              </div>
+              <button class="text-btn table-btn" type="button" data-table="rmse-table" aria-expanded="false">Show table</button>
+            </div>
+            <div class="hbar" id="rmse-chart"></div>
+            <div class="table-wrap" id="rmse-table" hidden></div>
+          </figure>
+          <figure class="fig">
+            <div class="fig-head">
+              <div>
+                <figcaption class="fig-title">New viewers: when does personalisation pay off?</figcaption>
+                <p class="fig-sub">NDCG@10 for 1,070 held-out viewers after their first n ratings.</p>
+              </div>
+              <button class="text-btn table-btn" type="button" data-table="cold-table" aria-expanded="false">Show table</button>
+            </div>
+            <div class="legend" id="cold-legend" style="margin-bottom:var(--sp-3)"></div>
+            <div class="chart" id="cold-chart"></div>
+            <p class="fig-note" id="cold-note"></p>
+            <div class="table-wrap" id="cold-table" hidden></div>
+          </figure>
+        </div>
+      </div>
+
+      <div class="ipanel" id="panel-map" role="tabpanel" aria-labelledby="tab-map" tabindex="0" hidden>
+        <div class="panel-head">
+          <h3 class="panel-title">A map of <span id="map-count">2,514</span> movies</h3>
+          <p class="panel-lead">Two movies sit close together when the same people rate them above their own average. Positions come from a 32-factor SVD of mean-centred ratings flattened to 2-D with t-SNE, and the 12 groups come from K-Means on the same factors.</p>
+        </div>
+        <div class="map-layout">
+          <figure class="fig">
+            <div class="fig-head">
+              <div class="legend" id="map-legend">
+                <span><i class="dot" style="--k:var(--dot)"></i>Movie</span>
+                <span><i class="dot" style="--k:var(--s1)"></i>Selected group</span>
+                <span><i class="ring" style="--k:var(--s2)"></i>Your picks</span>
+                <span><i class="ring" style="--k:var(--s3)"></i>Recommended for you</span>
               </div>
             </div>
-            <div class="vbars" id="vbars" role="img" aria-label="Distribution of ratings by stars"></div>
-            <div class="vbar-labels" aria-hidden="true"><span>1★</span><span>2★</span><span>3★</span><span>4★</span><span>5★</span></div>
+            <div class="map-canvas-wrap"><canvas id="map-canvas" role="img" aria-label="Scatter map of movies grouped by who rates them"></canvas></div>
+            <p class="fig-note" id="map-note">Hover or tap a dot to see the movie.</p>
           </figure>
-          <div class="facts" id="data-facts"></div>
+          <div>
+            <p class="label">12 groups. Tap one to highlight it on the map.</p>
+            <div class="cluster-list" id="cluster-list"></div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
 
-  <section class="section" id="method" aria-labelledby="method-title">
-    <div class="wrap">
-      <div class="section-head split">
-        <div>
-          <p class="eyebrow">Pipeline</p>
-          <h2 class="display" id="method-title">How it works</h2>
+      <div class="ipanel" id="panel-data" role="tabpanel" aria-labelledby="tab-data" tabindex="0" hidden>
+        <div class="panel-head">
+          <h3 class="panel-title">The data</h3>
+          <p class="panel-lead" id="data-lead">MovieLens 1M holds 1,000,209 ratings from 1 to 5 stars, made by 6,040 people on 3,706 movies between April 2000 and February 2003. It was collected by GroupLens Research at the University of Minnesota.</p>
         </div>
-        <div>
-          <p class="lead">One command, <code>python -m movierec report</code>, rebuilds every number on this page from the raw files. Another, <code>python -m movierec export-web</code>, writes the model data this page runs on.</p>
+        <div class="split rev">
+          <figure class="fig">
+            <div class="fig-head">
+              <div>
+                <figcaption class="fig-title" id="tail-title">A few movies get most of the attention</figcaption>
+                <p class="fig-sub">Cumulative share of all ratings, movies ordered from most to least rated.</p>
+              </div>
+              <button class="text-btn table-btn" type="button" data-table="tail-table" aria-expanded="false">Show table</button>
+            </div>
+            <div class="chart" id="tail-chart"></div>
+            <div class="table-wrap" id="tail-table" hidden></div>
+          </figure>
+          <div class="stack">
+            <figure class="fig">
+              <div class="fig-head">
+                <div>
+                  <figcaption class="fig-title">How people rate</figcaption>
+                  <p class="fig-sub" id="dist-sub">Share of all ratings by star value.</p>
+                </div>
+              </div>
+              <div class="vbars" id="vbars" role="img" aria-label="Distribution of ratings by stars"></div>
+              <div class="vbar-labels" aria-hidden="true"><span>1★</span><span>2★</span><span>3★</span><span>4★</span><span>5★</span></div>
+            </figure>
+            <div class="facts" id="data-facts"></div>
+          </div>
         </div>
       </div>
-      <ol class="steps" id="steps">
-        <li class="step"><h3>Data</h3><p>Download MovieLens 1M and verify it against its <b>MD5 and SHA-256</b> checksums. Parse titles, years, genres and demographics.</p></li>
-        <li class="step"><h3>Split</h3><p>For each viewer, the <b>latest 20%</b> of ratings by time form the test set. A validation set is carved from training the same way, for tuning only.</p></li>
-        <li class="step"><h3>Taste features</h3><p><b>20 features</b> per viewer: log-lift for 18 genres (multi-genre movies count fractionally), share of pre-1970 movies and mean release year.</p></li>
-        <li class="step"><h3>Clustering</h3><p>StandardScaler, PCA to 8 components, then <b>K-Means with k = 5</b>. Cross-checked with a Gaussian mixture, Ward linkage and HDBSCAN.</p></li>
-        <li class="step"><h3>Recommenders</h3><p><b>11 models</b>, from popularity and content-based to item-kNN, PureSVD, ALS matrix factorisation and EASE, each tuned on validation.</p></li>
-        <li class="step"><h3>Evaluation</h3><p>Rank the <b>full catalogue</b>, no sampled negatives. NDCG, precision, recall, hit rate, coverage and long-tail share, with bootstrap intervals and paired tests.</p></li>
-        <li class="step"><h3>This page</h3><p id="step-web">Each movie ships with its <b>100 strongest EASE weights</b>. Your browser adds up the rows of your picks, so nothing is sent anywhere.</p></li>
-      </ol>
+
+      <div class="ipanel" id="panel-method" role="tabpanel" aria-labelledby="tab-method" tabindex="0" hidden>
+        <div class="panel-head">
+          <h3 class="panel-title">How it works</h3>
+          <p class="panel-lead">One command, <code>python -m movierec report</code>, rebuilds every number on this page from the raw files. Another, <code>python -m movierec export-web</code>, writes the model data this page runs on.</p>
+        </div>
+        <ol class="steps" id="steps">
+          <li class="step"><h3>Data</h3><p>Download MovieLens 1M and verify it against its <b>MD5 and SHA-256</b> checksums. Parse titles, years, genres and demographics.</p></li>
+          <li class="step"><h3>Split</h3><p>For each viewer, the <b>latest 20%</b> of ratings by time form the test set. A validation set is carved from training the same way, for tuning only.</p></li>
+          <li class="step"><h3>Taste features</h3><p><b>20 features</b> per viewer: log-lift for 18 genres (multi-genre movies count fractionally), share of pre-1970 movies and mean release year.</p></li>
+          <li class="step"><h3>Clustering</h3><p>StandardScaler, PCA to 8 components, then <b>K-Means with k = 5</b>. Cross-checked with a Gaussian mixture, Ward linkage and HDBSCAN.</p></li>
+          <li class="step"><h3>Recommenders</h3><p><b>11 models</b>, from popularity and content-based to item-kNN, PureSVD, ALS matrix factorisation and EASE, each tuned on validation.</p></li>
+          <li class="step"><h3>Evaluation</h3><p>Rank the <b>full catalogue</b>, no sampled negatives. NDCG, precision, recall, hit rate, coverage and long-tail share, with bootstrap intervals and paired tests.</p></li>
+          <li class="step"><h3>This page</h3><p id="step-web">Each movie ships with its <b>100 strongest EASE weights</b>. Your browser adds up the rows of your picks, so nothing is sent anywhere.</p></li>
+        </ol>
+      </div>
     </div>
   </section>
 </main>
@@ -822,7 +874,7 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 <footer>
   <div class="wrap split">
     <div>
-      <p><b style="color:var(--ink)">movierec</b> by Shivam Bhardawaj. Python, NumPy, pandas, SciPy and scikit-learn. Code: <a href="https://github.com/Shivam3754/Movie-Recommendation-System" target="_blank" rel="noopener">github.com/Shivam3754/Movie-Recommendation-System</a>.</p>
+      <p><b>movierec</b> by Shivam Bhardawaj. Python, NumPy, pandas, SciPy and scikit-learn. Code: <a href="https://github.com/Shivam3754/Movie-Recommendation-System" target="_blank" rel="noopener">github.com/Shivam3754/Movie-Recommendation-System</a>.</p>
     </div>
     <div>
       <p>Data: MovieLens 1M by GroupLens Research, University of Minnesota. F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. <i>ACM Transactions on Interactive Intelligent Systems</i> 5(4): 19. <a href="https://doi.org/10.1145/2827872" target="_blank" rel="noopener">doi:10.1145/2827872</a>.</p>
@@ -834,17 +886,17 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 <dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
   <div class="sheet-inner">
     <div class="sheet-head">
-      <div class="poster" id="sheet-poster" aria-hidden="true"><svg class="spiral"><use href="#phi"></use></svg></div>
+      <span class="poster" id="sheet-poster" aria-hidden="true"></span>
       <div>
-        <p class="eyebrow">More like this</p>
+        <p class="label">More like this</p>
         <h2 id="sheet-title">Movie</h2>
-        <p id="sheet-meta"></p>
+        <p class="sheet-meta" id="sheet-meta"></p>
       </div>
       <button class="icon-btn" id="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x"></use></svg></button>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3)">
-      <span class="eyebrow">Most similar movies</span>
-      <button class="btn-add" id="sheet-add" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add to picks</span></button>
+    <div class="sheet-bar">
+      <span class="label">Most similar movies</span>
+      <button class="pill-btn" id="sheet-add" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add to picks</span></button>
     </div>
     <ul class="sheet-list" id="sheet-list"></ul>
     <p class="sheet-foot">Similarity is the cosine between who rated the two movies, shrunk toward zero when few people rated both (shrinkage 50). Only movies with at least 20 ratings are suggested.</p>
@@ -983,22 +1035,6 @@ const SHORT = {
 };
 const shortName = (m) => SHORT[m] || m;
 
-/* ------------------------------------------------------------------ golden spiral */
-(function drawSpiral() {
-  let x = 0, y = 0, w = 100, h = 100 * PHI;
-  let curve = 'M0 0', grid = `M0 0H100V${h.toFixed(3)}H0Z`;
-  for (let k = 0; k < 11; k++) {
-    const side = k % 4;
-    if (side === 0) { const s = w; curve += `A${s} ${s} 0 0 1 ${x + s} ${y + s}`; grid += `M${x} ${y + s}H${x + w}`; y += s; h -= s; }
-    else if (side === 1) { const s = h; curve += `A${s} ${s} 0 0 1 ${x + w - s} ${y + s}`; grid += `M${x + w - s} ${y}V${y + h}`; w -= s; }
-    else if (side === 2) { const s = w; curve += `A${s} ${s} 0 0 1 ${x} ${y + h - s}`; grid += `M${x} ${y + h - s}H${x + w}`; h -= s; }
-    else { const s = h; curve += `A${s} ${s} 0 0 1 ${x + s} ${y}`; grid += `M${x + s} ${y}V${y + h}`; x += s; w -= s; }
-  }
-  const round = (d) => d.replace(/-?\d+\.\d+/g, (v) => (+v).toFixed(2));
-  document.getElementById('phi-curve').setAttribute('d', round(curve));
-  document.getElementById('phi-grid').setAttribute('d', round(grid));
-})();
-
 /* ------------------------------------------------------------------ theme */
 const themeBtn = $('#theme-btn');
 const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkQuery.matches);
@@ -1070,17 +1106,14 @@ function posterGenre(m) {
 function titleHash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
 function posterVars(m) {
   const g = posterGenre(m);
-  const chroma = g === 'Film-Noir' ? 0.014 : g === 'Documentary' ? 0.07 : 0.115;
-  const h = titleHash(m.title + m.year);
-  const hue = (GENRE_HUE[g] ?? 250) + ((h % 21) - 10);
-  const light = (((h >>> 8) % 9) - 4) / 100;
-  return `--h:${hue};--c:${chroma};--j:${light}`;
+  const c = g === 'Film-Noir' ? 0.25 : g === 'Documentary' ? 0.6 : 1;
+  const hue = (GENRE_HUE[g] ?? 250) + ((titleHash(m.title + m.year) % 17) - 8);
+  return `--h:${hue};--c:${c}`;
 }
 function posterTitleSize(title) {
   const n = title.length;
-  return n <= 9 ? 'var(--fs-3)' : n <= 16 ? 'var(--fs-2)' : n <= 30 ? 'var(--fs-1)' : 'var(--fs-0)';
+  return n <= 12 ? '1.125rem' : n <= 22 ? '1rem' : n <= 34 ? '0.9375rem' : '0.875rem';
 }
-const spiralSvg = '<svg class="spiral" viewBox="0 0 100 161.803" preserveAspectRatio="none" aria-hidden="true"><use href="#phi"></use></svg>';
 
 /* ------------------------------------------------------------------ state */
 const state = { movies: [], info: null, neighbors: null, picks: [], example: false, query: '', persona: null, recs: [], cluster: null, clusterAuto: true };
@@ -1104,7 +1137,7 @@ function togglePick(i, { from } = {}) {
   persistPicks();
   update();
   if (from && !document.contains(from) && scope) {
-    const again = scope.querySelector(`[data-add="${i}"]`) || scope.querySelector('.btn-add');
+    const again = scope.querySelector(`[data-add="${i}"]`) || scope.querySelector('.row-btn, .rec-add');
     if (again) again.focus();
   }
 }
@@ -1125,7 +1158,7 @@ function renderPicks() {
   $('#example-note').hidden = !state.example;
   $('#clear-picks').hidden = !state.picks.length;
   if (!state.picks.length) {
-    picksEl.innerHTML = '<p class="empty-picks">No picks yet. Search for a movie you love and press Add.</p>';
+    picksEl.innerHTML = '<p class="empty-picks">No picks yet. Search for a movie you love.</p>';
   } else {
     picksEl.innerHTML = state.picks.map((i) => {
       const m = state.movies[i];
@@ -1141,8 +1174,7 @@ picksEl.addEventListener('click', (event) => {
 });
 $('#clear-picks').addEventListener('click', () => setPicks([]));
 function renderPresets() {
-  $('#presets').innerHTML = '<span class="eyebrow" style="align-self:center;margin-right:var(--sp-1)">Try</span>' +
-    state.info.presets.map((p, k) => `<button class="preset" type="button" data-preset="${k}" aria-pressed="false">${esc(p.name)}</button>`).join('');
+  $('#presets').innerHTML = state.info.presets.map((p, k) => `<button class="preset" type="button" data-preset="${k}" aria-pressed="false">${esc(p.name)}</button>`).join('');
   $('#presets').addEventListener('click', (event) => {
     const btn = event.target.closest('[data-preset]');
     if (btn) setPicks(state.info.presets[+btn.dataset.preset].movies);
@@ -1159,25 +1191,47 @@ function highlight(title, query) {
   if (at < 0) return esc(title);
   return esc(title.slice(0, at)) + '<mark>' + esc(title.slice(at, at + raw.length)) + '</mark>' + esc(title.slice(at + raw.length));
 }
-function rowHtml(i, query = '', extra = '') {
+function rowSub(m) {
+  const parts = [m.year, m.genres.slice(0, 3).join(', ')];
+  if (m.ratings) parts.push(`★${m.mean.toFixed(1)}`);
+  return parts.join(' · ');
+}
+function rowLabel(m, picked) {
+  return `${picked ? 'Remove' : 'Add'} ${m.title} (${m.year}) ${picked ? 'from' : 'to'} your picks`;
+}
+function rowState(picked) {
+  return `<svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg>${picked ? 'Added' : 'Add'}`;
+}
+/** One movie row. Rows in the similar-movies sheet also show the similarity and a "more like this" button. */
+function rowHtml(i, query = '', similarity = null) {
   const m = state.movies[i];
   const picked = isPicked(i);
+  const sub = similarity == null ? rowSub(m) : `${m.year} · ${m.genres.slice(0, 2).join(', ')} · similarity ${similarity.toFixed(3)}`;
   return `<li class="row${picked ? ' is-picked' : ''}" data-i="${i}">
-    <div class="poster thumb" style="${posterVars(m)}" aria-hidden="true">${spiralSvg}</div>
-    <div><div class="row-title">${highlight(m.title, query)}</div><div class="row-sub">${esc(movieLine(m))}<br>${esc(ratingLine(m))}${extra}</div></div>
-    <div class="row-actions">
-      <button class="btn-add" type="button" data-add="${i}" aria-pressed="${picked}" aria-label="${picked ? 'Remove' : 'Add'} ${esc(m.title)} (${m.year}) ${picked ? 'from' : 'to'} your picks"><svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'Added' : 'Add'}</span></button>
-      <button class="btn-sim" type="button" data-sim="${i}" aria-label="Movies similar to ${esc(m.title)}" title="More like this"><svg aria-hidden="true"><use href="#i-sim"></use></svg></button>
-    </div>
+    <button class="row-btn" type="button" data-add="${i}" aria-pressed="${picked}" aria-label="${esc(rowLabel(m, picked))}">
+      <span class="row-text"><span class="row-title">${highlight(m.title, query)}</span><span class="row-sub">${esc(sub)}</span></span>
+      <span class="row-state">${rowState(picked)}</span>
+    </button>${similarity == null ? '' : `
+    <button class="sim-btn" type="button" data-sim="${i}" aria-label="Movies similar to ${esc(m.title)}" title="More like this"><svg aria-hidden="true"><use href="#i-sim"></use></svg></button>`}
   </li>`;
 }
+const finder = $('#finder');
+const resultsPanel = $('#results-panel');
+let finderOpen = false;
+function setFinderOpen(open) {
+  if (finderOpen === open) return;
+  finderOpen = open;
+  resultsPanel.hidden = !open;
+  if (open) { renderResults(); resultsEl.scrollTop = 0; }
+}
 function renderResults() {
+  if (!state.info) return;
   const query = state.query;
   let items, label, hint = '';
   if (!Core.norm(query)) {
     items = state.info.meta.popular_order.slice(0, 60);
     label = 'Most-rated movies';
-    hint = `${nf.format(state.movies.length)} in the catalogue`;
+    hint = `type to search all ${nf.format(state.movies.length)}`;
   } else {
     const found = Core.search(state.movies, query, 60);
     items = found.items;
@@ -1191,23 +1245,45 @@ function renderResults() {
     : '<li class="no-results">Try part of a title, such as “godfather”, a year such as 1994, or a genre such as noir.</li>';
 }
 let searchTimer = 0;
+function syncQuery() {
+  clearTimeout(searchTimer);
+  if (state.query === qInput.value) return;
+  state.query = qInput.value;
+  renderResults();
+  resultsEl.scrollTop = 0;
+}
 qInput.addEventListener('input', () => {
   clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { state.query = qInput.value; renderResults(); resultsEl.scrollTop = 0; }, 60);
+  setFinderOpen(true);
+  searchTimer = setTimeout(syncQuery, 60);
 });
+qInput.addEventListener('focus', () => setFinderOpen(true));
+qInput.addEventListener('click', () => setFinderOpen(true));
 qInput.addEventListener('keydown', (event) => {
-  if (event.key === 'ArrowDown') { const first = resultsEl.querySelector('.btn-add'); if (first) { event.preventDefault(); first.focus(); } }
-  if (event.key === 'Enter') { const first = resultsEl.querySelector('.btn-add'); if (first) { event.preventDefault(); first.click(); } }
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    if (qInput.value) { qInput.value = ''; syncQuery(); } else setFinderOpen(false);
+    return;
+  }
+  if (event.key !== 'ArrowDown' && event.key !== 'Enter') return;
+  syncQuery();
+  setFinderOpen(true);
+  const first = resultsEl.querySelector('.row-btn');
+  if (!first) return;
+  if (event.key === 'ArrowDown') { event.preventDefault(); first.focus(); }
+  else if (Core.norm(state.query)) { event.preventDefault(); first.click(); }
 });
 resultsEl.addEventListener('keydown', (event) => {
   if (!['ArrowDown', 'ArrowUp', 'Escape'].includes(event.key)) return;
-  const buttons = [...resultsEl.querySelectorAll('.btn-add')];
-  const at = buttons.indexOf(document.activeElement.closest('.row')?.querySelector('.btn-add'));
+  const buttons = [...resultsEl.querySelectorAll('.row-btn')];
+  const at = buttons.indexOf(document.activeElement.closest('.row')?.querySelector('.row-btn'));
   event.preventDefault();
   if (event.key === 'Escape') { qInput.focus(); return; }
   const next = event.key === 'ArrowDown' ? at + 1 : at - 1;
   if (next < 0) qInput.focus(); else if (buttons[next]) buttons[next].focus();
 });
+document.addEventListener('pointerdown', (event) => { if (finderOpen && !finder.contains(event.target)) setFinderOpen(false); });
+finder.addEventListener('focusout', (event) => { if (event.relatedTarget && !finder.contains(event.relatedTarget)) setFinderOpen(false); });
 function handleListClick(event) {
   const add = event.target.closest('[data-add]');
   if (add) { togglePick(+add.dataset.add, { from: add }); return; }
@@ -1225,20 +1301,23 @@ function renderPersonaPanel() {
   if (!p) {
     nameEl.textContent = 'Not placed yet';
     whyEl.textContent = 'Add a movie and K-Means places you with the viewers whose taste looks most like yours.';
-    $('#persona-dist').innerHTML = '';
+    $('#persona-more').hidden = true;
     return;
   }
+  $('#persona-more').hidden = false;
   nameEl.textContent = profile[p.label].persona;
   const overall = info.persona_model.overall_share;
   const strong = p.lifts.map((l, g) => ({ ...l, base: overall[g] })).filter((l) => l.share > 0).sort((a, b) => b.lift - a.lift).slice(0, 3);
+  const names = strong.map((l) => `<b>${esc(l.genre)}</b>`);
+  const joined = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0];
+  whyEl.innerHTML = `Compared with the average viewer, your picks have more ${joined}. ${pct(profile[p.label].share_of_users, 0)} of MovieLens viewers share this taste.`;
   const share = (v) => (v >= 0.095 ? pct(v, 0) : pct(v, 1));
-  const listText = strong.map((l) => `<b>${esc(l.genre)}</b> (${share(l.share)} vs ${share(l.base)})`);
-  const joined = listText.length > 1 ? listText.slice(0, -1).join(', ') + ' and ' + listText[listText.length - 1] : listText[0];
-  whyEl.innerHTML = `Compared with the average viewer, your genre mix has more ${joined}. ${pct(profile[p.label].share_of_users, 0)} of MovieLens viewers are in this group.`;
+  $('#persona-lifts').innerHTML = '<table class="mini"><thead><tr><th scope="col">Genre</th><th scope="col">Your picks</th><th scope="col">Average viewer</th></tr></thead><tbody>' +
+    strong.map((l) => `<tr><th scope="row">${esc(l.genre)}</th><td>${share(l.share)}</td><td>${share(l.base)}</td></tr>`).join('') + '</tbody></table>';
   const max = Math.max(...p.distances) * 1.05;
   const order = p.distances.map((d, c) => [d, c]).sort((a, b) => a[0] - b[0]);
-  $('#persona-dist').innerHTML = `<div class="hbar" style="--compact:1">` + order.map(([d, c]) =>
-    `<div class="hbar-row${c === p.label ? '' : ' is-muted'}" style="grid-template-columns:minmax(0,1.618fr) minmax(0,1fr) 2.4rem;min-height:21px;padding-block:1px">
+  $('#persona-dist').innerHTML = '<div class="hbar">' + order.map(([d, c]) =>
+    `<div class="hbar-row${c === p.label ? '' : ' is-muted'}" style="grid-template-columns:minmax(0,1.618fr) minmax(0,1fr) 2.4rem;min-height:24px;padding-block:2px">
       <span class="hbar-label" style="padding-left:0">${esc(profile[c].persona)}</span>
       <span class="hbar-track" style="height:8px"><span class="hbar-bar" style="--v:${(d / max).toFixed(4)}"></span></span>
       <span class="hbar-value" style="padding-right:0">${d.toFixed(1)}</span></div>`).join('') + '</div>';
@@ -1250,7 +1329,7 @@ function renderRecs() {
   const info = state.info;
   const sub = $('#recs-sub');
   if (!state.neighbors) {
-    recGrid.innerHTML = Array.from({ length: 10 }, (_, k) => `<li class="rec skeleton" style="--i:${k}"><div class="poster" aria-hidden="true"></div><div><div class="bar" style="width:61.8%"></div><div class="bar" style="width:38.2%"></div></div></li>`).join('');
+    recGrid.innerHTML = Array.from({ length: 10 }, (_, k) => `<li class="rec skeleton" style="--i:${k}" aria-hidden="true"><span class="rec-open"><span class="poster"></span><span class="rec-text"><span class="bar" style="width:61.8%"></span><span class="bar" style="width:38.2%"></span></span></span></li>`).join('');
     return;
   }
   const liked = state.picks;
@@ -1263,28 +1342,21 @@ function renderRecs() {
     $('#recs-title').textContent = 'Recommended for you';
     items = Core.recommend(liked, state.neighbors, info.meta.popular_order, 10);
     const personal = items.filter((r) => !r.popular).length;
-    sub.textContent = `Top ${items.length} from EASE, worked out in your browser from your ${liked.length} ${liked.length === 1 ? 'pick' : 'picks'}.` +
-      (personal < items.length ? ` ${items.length - personal} filled from the most-rated movies because your picks have few neighbours.` : '');
+    sub.textContent = `Top ${items.length} from EASE for your ${liked.length} ${liked.length === 1 ? 'pick' : 'picks'}, worked out in your browser. Open one for similar movies.` +
+      (personal < items.length ? ` ${items.length - personal} come from the most-rated list because your picks have few neighbours.` : '');
   }
   state.recs = items;
-  const top = items.reduce((m, r) => Math.max(m, r.score), 0) || 1;
   recGrid.innerHTML = items.map((r, k) => {
     const m = state.movies[r.index];
     const picked = isPicked(r.index);
     const why = r.because >= 0 ? `Because you liked <b>${esc(state.movies[r.because].title)}</b>` : (liked.length ? 'Popular pick' : esc(ratingLine(m)));
     return `<li class="rec" style="--i:${k}">
-      <div class="poster" style="${posterVars(m)};--pt:${posterTitleSize(m.title)}" aria-hidden="true">${spiralSvg}<span class="poster-top"><span>${k + 1}</span><span>${m.year}</span></span><span class="poster-title">${esc(m.title)}</span></div>
-      <div>
-        <p class="rec-rank">${k + 1}</p>
-        <h3 class="rec-title">${esc(m.title)}</h3>
-        <p class="rec-meta">${esc(movieLine(m))}</p>
-        <p class="rec-why">${why}</p>
-        ${r.score > 0 ? `<div class="meter" role="img" aria-label="Relative score ${Math.round((r.score / top) * 100)} percent of the top pick"><span style="--v:${(r.score / top).toFixed(3)}"></span></div>` : ''}
-      </div>
-      <div class="rec-actions">
-        <button class="btn-add" type="button" data-add="${r.index}" aria-pressed="${picked}" aria-label="${picked ? 'Remove' : 'Add'} ${esc(m.title)} ${picked ? 'from' : 'to'} your picks"><svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'Added' : 'Add'}</span></button>
-        <button class="btn-sim" type="button" data-sim="${r.index}" aria-label="Movies similar to ${esc(m.title)}" title="More like this"><svg aria-hidden="true"><use href="#i-sim"></use></svg></button>
-      </div>
+      <button class="rec-open" type="button" data-sim="${r.index}">
+        <span class="poster" style="${posterVars(m)};--pt:${posterTitleSize(m.title)}" aria-hidden="true"><span class="poster-text"><span class="poster-meta">${m.year} · ${esc(posterGenre(m))}</span><span class="poster-title">${esc(m.title)}</span></span></span>
+        <span class="rec-text"><span class="rec-title">${esc(m.title)}</span><span class="rec-meta">${esc(movieLine(m))}</span><span class="rec-why">${why}</span></span>
+        <span class="sr-only">Show similar movies</span>
+      </button>
+      <button class="rec-add" type="button" data-add="${r.index}" aria-pressed="${picked}" aria-label="${picked ? 'Remove' : 'Add'} ${esc(m.title)} ${picked ? 'from' : 'to'} your picks" title="${picked ? 'Remove from your picks' : 'Add to your picks'}"><svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg></button>
     </li>`;
   }).join('');
 }
@@ -1307,7 +1379,7 @@ function renderSheet() {
   const list = $('#sheet-list');
   if (!nb) { list.innerHTML = '<li class="no-results">Loading the model…</li>'; return; }
   if (!nb.similar_to.length) { list.innerHTML = '<li class="no-results">Too few people rated this movie to find neighbours.</li>'; return; }
-  list.innerHTML = nb.similar_to.map((j, k) => rowHtml(j, '', `<br><span class="sim-value">similarity ${nb.similar_w[k].toFixed(3)}</span>`)).join('');
+  list.innerHTML = nb.similar_to.map((j, k) => rowHtml(j, '', nb.similar_w[k])).join('');
 }
 function openSimilar(i, opener) {
   sheetMovie = i;
@@ -1466,8 +1538,7 @@ function renderPersonas() {
   const maxShare = Math.max(...P.profile.map((p) => p.share_of_users));
   $('#persona-grid').innerHTML = P.profile.map((p, c) => `
     <article class="p-card${c === youLabel ? ' is-you' : ''}" aria-label="${esc(p.persona)}${c === youLabel ? ', your persona' : ''}">
-      ${c === youLabel ? '<span class="you-tag">You</span>' : ''}
-      <h3>${esc(p.persona)}</h3>
+      <h3>${esc(p.persona)}${c === youLabel ? '<span class="you-tag">You</span>' : ''}</h3>
       <div>
         <p class="p-share"><b>${pct(p.share_of_users)}</b> of viewers · ${nf.format(p.users)}</p>
         <div class="p-bar" style="margin-top:var(--sp-2)"><i style="--v:${(p.share_of_users / maxShare).toFixed(3)}"></i></div>
@@ -1813,7 +1884,7 @@ function renderData() {
   const S = E.stats;
   $('#spec-ratings').textContent = nf.format(S.ratings);
   $('#spec-users').textContent = nf.format(S.users);
-  $('#spec-movies').textContent = `${nf.format(S.movies_rated)} rated`;
+  $('#spec-movies').textContent = nf.format(S.movies_rated);
   const top10 = S.top_10pct_share;
   $('#tail-title').textContent = `The 10% most-rated movies collect ${pct(top10, 0)} of all ratings`;
   const pts = E.long_tail;
@@ -1877,11 +1948,10 @@ function renderResultsPicked() {
     const i = +row.dataset.i;
     const picked = isPicked(i);
     row.classList.toggle('is-picked', picked);
-    const b = row.querySelector('.btn-add');
-    const m = state.movies[i];
+    const b = row.querySelector('.row-btn');
     b.setAttribute('aria-pressed', String(picked));
-    b.setAttribute('aria-label', `${picked ? 'Remove' : 'Add'} ${m.title} (${m.year}) ${picked ? 'from' : 'to'} your picks`);
-    b.innerHTML = `<svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'Added' : 'Add'}</span>`;
+    b.setAttribute('aria-label', rowLabel(state.movies[i], picked));
+    b.querySelector('.row-state').innerHTML = rowState(picked);
   });
 }
 let lastYou = null;
@@ -1892,6 +1962,41 @@ function renderPersonaHighlights() {
   renderPersonas();
 }
 
+/* ------------------------------------------------------------------ insight tabs */
+const tabList = $('#itabs');
+const tabButtons = [...tabList.querySelectorAll('.itab')];
+const TABS = tabButtons.map((b) => b.dataset.tab);
+function selectTab(name, { focus = false, toHash = true } = {}) {
+  tabButtons.forEach((b) => {
+    const on = b.dataset.tab === name;
+    b.setAttribute('aria-selected', String(on));
+    b.tabIndex = on ? 0 : -1;
+    document.getElementById(b.getAttribute('aria-controls')).hidden = !on;
+    if (on && focus) b.focus();
+  });
+  if (toHash) { try { history.replaceState(null, '', '#' + name); } catch (e) { /* the hash is a convenience */ } }
+}
+tabList.addEventListener('click', (event) => {
+  const b = event.target.closest('.itab');
+  if (b) selectTab(b.dataset.tab);
+});
+tabList.addEventListener('keydown', (event) => {
+  const at = tabButtons.indexOf(document.activeElement);
+  if (at < 0) return;
+  const last = tabButtons.length - 1;
+  const next = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[event.key];
+  if (next == null) return;
+  event.preventDefault();
+  selectTab(TABS[next], { focus: true });
+});
+function openTabFromHash() {
+  const name = location.hash.slice(1);
+  if (!TABS.includes(name)) return;
+  selectTab(name, { toHash: false });
+  requestAnimationFrame(() => $('#insights').scrollIntoView({ behavior: motionQuery.matches ? 'auto' : 'smooth' }));
+}
+addEventListener('hashchange', openTabFromHash);
+
 /* ------------------------------------------------------------------ boot */
 async function getJSON(path) {
   const response = await fetch(path);
@@ -1901,8 +2006,9 @@ async function getJSON(path) {
 function showLoadError(error) {
   $('#result-label').textContent = 'The movie data did not load.';
   resultsEl.innerHTML = `<li class="no-results">Reload the page to try again. (${esc(error.message)})</li>`;
-  $('#recs-sub').textContent = 'The model did not load. Reload the page to try again.';
+  $('#recs-sub').textContent = `The movie data did not load. Reload the page to try again. (${error.message})`;
   recGrid.innerHTML = '';
+  $('#persona-why').textContent = 'Waiting for the movie data.';
 }
 async function boot() {
   renderRecs();
@@ -1935,6 +2041,7 @@ async function boot() {
   mapSize = mapLayout();
   new ResizeObserver(() => mapResize()).observe(mapCanvas);
   update();
+  openTabFromHash();
 
   try { state.neighbors = await neighborsPromise; }
   catch (error) { $('#recs-sub').textContent = 'The model did not load. Reload the page to try again.'; recGrid.innerHTML = ''; return; }
