@@ -33,6 +33,13 @@ def _serve_web(args: argparse.Namespace) -> None:
     serve_web(port=args.port)
 
 
+def _build_site(args: argparse.Namespace) -> None:
+    from .webexport import build_site
+
+    out = build_site(out_dir=args.out, site_url=args.url)
+    print(f"Static site written to {out}. Publish it with: npx vercel deploy {out} --prod")
+
+
 def _service():
     from .data import load_movielens
     from .service import MovieRecommender
@@ -93,6 +100,15 @@ def main(argv: list[str] | None = None) -> None:
     serve = commands.add_parser("serve-web", help="open the web demo locally (after export-web)")
     serve.add_argument("--port", type=int, default=8000)
     serve.set_defaults(func=_serve_web)
+
+    site = commands.add_parser(
+        "build-site", help="write the web demo as a static site for any host (after export-web)"
+    )
+    site.add_argument("--out", default=None, help="output folder (default: site/)")
+    site.add_argument(
+        "--url", default=None, help="the site's public URL, for link previews and canonical tags"
+    )
+    site.set_defaults(func=_build_site)
 
     recommend = commands.add_parser(
         "recommend", help="recommend movies for a user or a few liked titles"

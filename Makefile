@@ -1,4 +1,4 @@
-.PHONY: install data report web serve app notebooks test lint
+.PHONY: install data report web serve site app notebooks test lint
 
 install:      ## install the package with the app and dev extras
 	pip install -e ".[app,dev]"
@@ -14,6 +14,9 @@ web:          ## export the trained models for the browser demo (needs `make rep
 
 serve:        ## open the browser demo on http://127.0.0.1:8000/local.html
 	python -m movierec serve-web
+
+site:         ## write the browser demo as a static site in site/ (deploy: npx vercel deploy site --prod)
+	python -m movierec build-site
 
 app:          ## start the Streamlit app
 	streamlit run app/streamlit_app.py

@@ -5,6 +5,8 @@ data/raw/
 # Derived from MovieLens by `python -m movierec export-web` / `serve-web`
 web/data/
 web/local.html
+site/
+.vercel/
 
 # Python
 __pycache__/

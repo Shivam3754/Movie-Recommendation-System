@@ -17,10 +17,12 @@ from movierec.webexport import (
     _strip_year,
     _write_lines,
     assign_persona,
+    build_site,
     persona_model,
     quantize,
     serve_web,
     sparse_top_k,
+    split_head,
     standalone_page,
     strongest_per_row,
 )
@@ -131,7 +133,58 @@ def test_small_export_helpers(tmp_path):
 def test_the_local_preview_is_a_complete_html_document(tmp_path):
     html = standalone_page("<title>Demo</title><main>hello</main>")
     assert html.startswith("<!doctype html>")
-    assert "<main>hello</main>" in html
-    assert html.index("<body>") < html.index("<title>Demo</title>") < html.index("</body>")
+    head, body = html.split("</head>")
+    assert "<title>Demo</title>" in head and 'rel="icon"' in head
+    assert "<main>hello</main>" in body and "<title>" not in body
+    assert "og:" not in html  # link-preview tags need the public URL
     with pytest.raises(FileNotFoundError, match="export-web"):
         serve_web(web_dir=tmp_path)  # refuses to start before the data is exported
+    with pytest.raises(FileNotFoundError, match="export-web"):
+        build_site(out_dir=tmp_path / "site", web_dir=tmp_path)
+
+
+def test_split_head_takes_only_the_opening_tags():
+    page = '<title>A</title>\n<meta name="x" content="1">\n<link rel="y" href="z">\n<p><meta>'
+    tags, rest = split_head(page)
+    assert tags == ["<title>A</title>", '<meta name="x" content="1">', '<link rel="y" href="z">']
+    assert rest == "<p><meta>"
+
+
+def test_the_static_site_is_complete_and_unfurls_when_shared(tmp_path):
+    web = tmp_path / "web"
+    (web / "data").mkdir(parents=True)
+    (web / "index.html").write_text(
+        "<title>Movies &amp; more</title>\n"
+        '<meta name="claude:viewport-fit-sides" content="cover">\n'
+        '<meta name="description" content="Pick movies you love.">\n'
+        "<style>main{}</style>\n<main>hello</main>",
+        encoding="utf-8",
+    )
+    for name in ("insights.json", "movies.json", "neighbors.json"):
+        (web / "data" / name).write_text("[]", encoding="utf-8")
+    (web / "social-card.png").write_bytes(b"png")
+    site = tmp_path / "site"
+    (site / ".vercel").mkdir(parents=True)
+    (site / ".vercel" / "project.json").write_text("{}", encoding="utf-8")
+    (site / "data").mkdir()
+    (site / "data" / "stale.json").write_text("[]", encoding="utf-8")
+
+    assert build_site(out_dir=site, web_dir=web, site_url="https://demo.example.app") == site
+    head, body = (site / "index.html").read_text(encoding="utf-8").split("</head>")
+    assert "<title>Movies &amp; more</title>" in head and "claude:" not in head
+    assert '<link rel="canonical" href="https://demo.example.app/">' in head
+    assert '<meta property="og:title" content="Movies &amp; more">' in head
+    assert '<meta property="og:description" content="Pick movies you love.">' in head
+    assert '<meta property="og:image" content="https://demo.example.app/social-card.png">' in head
+    assert body.strip().startswith("<body>\n<style>main{}</style>")
+    assert sorted(p.name for p in (site / "data").iterdir()) == [
+        "insights.json",
+        "movies.json",
+        "neighbors.json",
+    ]
+    assert (site / "social-card.png").read_bytes() == b"png"
+    assert (site / ".vercel" / "project.json").exists()  # the host's project link survives
+
+    (web / "social-card.png").unlink()
+    build_site(out_dir=tmp_path / "bare", web_dir=web, site_url="https://demo.example.app")
+    assert "og:image" not in (tmp_path / "bare" / "index.html").read_text(encoding="utf-8")

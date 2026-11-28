@@ -23,8 +23,11 @@ The demo runs entirely in the visitor's browser, so the models have to ship as d
 from __future__ import annotations
 
 import json
+import re
+import shutil
 from datetime import date
 from pathlib import Path
+from urllib.parse import quote
 
 import numpy as np
 import pandas as pd
@@ -254,22 +257,83 @@ def _lorenz_points(curve: pd.DataFrame, n: int = 101) -> list[list[float]]:
     return [[round(float(a), 3), round(float(b), 4)] for a, b in zip(grid, y, strict=True)]
 
 
-# --------------------------------------------------------------------------- local preview
+# --------------------------------------------------------------------------- local preview and static site
 
 LOCAL_PAGE = "local.html"
+SITE_DIR = config.PROJECT_ROOT / "site"
+SOCIAL_CARD = "social-card.png"  # 1200 x 630 link-preview image, kept next to web/index.html
 _BASE_STYLE = (
     ":root{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}"
     "img{max-width:100%}[hidden]{display:none!important}"
 )
+_HEAD_TAG = re.compile(r"\s*(<title>.*?</title>|<meta\b[^>]*>|<link\b[^>]*>)", re.S)
+_FAVICON = "data:image/svg+xml," + quote(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
+    '<rect width="64" height="64" rx="14" fill="#d9a21f"/>'
+    '<path d="M25 19v26l21-13z" fill="#14161b"/></svg>'
+)
 
 
-def standalone_page(page: str) -> str:
-    """Wrap ``web/index.html`` (a page body, as Claude Artifacts expect) into a full document."""
+def split_head(page: str) -> tuple[list[str], str]:
+    """Split the ``<title>``, ``<meta>`` and ``<link>`` tags that open a page from the rest."""
+    tags, pos = [], 0
+    while match := _HEAD_TAG.match(page, pos):
+        tags.append(match.group(1))
+        pos = match.end()
+    return tags, page[pos:].lstrip()
+
+
+def standalone_page(page: str, site_url: str | None = None, image: str | None = None) -> str:
+    """Turn ``web/index.html`` (a page body, as Claude Artifacts expect) into a full document.
+
+    The page's opening ``<title>``, ``<meta>`` and ``<link>`` tags move into ``<head>`` next to
+    a favicon. Given the public ``site_url`` (and the file name of a preview ``image``), the
+    head also gets the canonical link and the Open Graph and Twitter tags that let a shared
+    link unfurl with a title, a description and a picture.
+    """
+    tags, body = split_head(page)
+    tags = [tag for tag in tags if 'name="claude:' not in tag]
+    head = [
+        '<meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">',
+        *tags,
+        f'<link rel="icon" href="{_FAVICON}">',
+    ]
+    if site_url:
+        url = site_url.rstrip("/") + "/"
+        found = re.search(r"<title>(.*?)</title>", page, re.S)
+        title = found.group(1).strip() if found else "Movie Recommendation System"
+        found = re.search(r'<meta name="description" content="([^"]*)"', page)
+        description = found.group(1) if found else title
+        head += [
+            f'<link rel="canonical" href="{url}">',
+            '<meta property="og:type" content="website">',
+            f'<meta property="og:url" content="{url}">',
+            f'<meta property="og:title" content="{title}">',
+            f'<meta property="og:description" content="{description}">',
+            '<meta name="twitter:card" content="summary_large_image">',
+        ]
+        if image:
+            head += [
+                f'<meta property="og:image" content="{url}{image}">',
+                '<meta property="og:image:width" content="1200">',
+                '<meta property="og:image:height" content="630">',
+                f'<meta property="og:image:alt" content="{title}: the movie picker and its '
+                'recommendations">',
+            ]
+    head.append(f"<style>{_BASE_STYLE}</style>")
     return (
-        '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
-        f"<style>{_BASE_STYLE}</style>\n</head>\n<body>\n{page}\n</body>\n</html>\n"
+        '<!doctype html>\n<html lang="en">\n<head>\n'
+        + "\n".join(head)
+        + f"\n</head>\n<body>\n{body}\n</body>\n</html>\n"
     )
+
+
+def _require_data(web_dir: Path) -> None:
+    if not (web_dir / "data" / "neighbors.json").exists():
+        raise FileNotFoundError(
+            f"{web_dir / 'data'} is empty: run `python -m movierec export-web` first"
+        )
 
 
 def serve_web(port: int = 8000, web_dir: Path | None = None) -> None:
@@ -279,10 +343,7 @@ def serve_web(port: int = 8000, web_dir: Path | None = None) -> None:
     import http.server
 
     web_dir = Path(web_dir) if web_dir is not None else WEB_DIR
-    if not (web_dir / "data" / "neighbors.json").exists():
-        raise FileNotFoundError(
-            f"{web_dir / 'data'} is empty: run `python -m movierec export-web` first"
-        )
+    _require_data(web_dir)
     page = (web_dir / "index.html").read_text(encoding="utf-8")
     (web_dir / LOCAL_PAGE).write_text(standalone_page(page), encoding="utf-8")
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(web_dir))
@@ -290,6 +351,31 @@ def serve_web(port: int = 8000, web_dir: Path | None = None) -> None:
         print(f"Demo running at http://127.0.0.1:{port}/{LOCAL_PAGE} (press Ctrl+C to stop)")
         with contextlib.suppress(KeyboardInterrupt):
             server.serve_forever()
+
+
+def build_site(
+    out_dir: Path | None = None, web_dir: Path | None = None, site_url: str | None = None
+) -> Path:
+    """Write the demo as a static website: ``index.html``, ``data/`` and the social card.
+
+    Any static host can serve the folder (``npx vercel deploy site --prod`` is how the live
+    demo is published). ``data/`` is rewritten; other files already in ``out_dir``, such as
+    Vercel's ``.vercel`` project link, are left alone.
+    """
+    web_dir = Path(web_dir) if web_dir is not None else WEB_DIR
+    out_dir = Path(out_dir) if out_dir is not None else SITE_DIR
+    _require_data(web_dir)
+    shutil.rmtree(out_dir / "data", ignore_errors=True)
+    (out_dir / "data").mkdir(parents=True)
+    for path in sorted((web_dir / "data").glob("*.json")):
+        shutil.copyfile(path, out_dir / "data" / path.name)
+    card = web_dir / SOCIAL_CARD
+    if card.exists():
+        shutil.copyfile(card, out_dir / SOCIAL_CARD)
+    page = (web_dir / "index.html").read_text(encoding="utf-8")
+    html = standalone_page(page, site_url, SOCIAL_CARD if card.exists() else None)
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
+    return out_dir
 
 
 # --------------------------------------------------------------------------- export

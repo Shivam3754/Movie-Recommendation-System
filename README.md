@@ -9,7 +9,7 @@ makes top-10 lists that are **35% better than recommending the most popular movi
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
 ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-**[Try the live demo](https://claude.ai/artifact/NJxcmtcivZKSZ4urYDe5yR)**: pick a few movies and get
+**[Try the live demo](https://movie-recommender-personas.vercel.app)**: pick a few movies and get
 recommendations, your taste persona and "more like this", all computed in the browser.
 
 <picture>
@@ -38,9 +38,9 @@ recommendations, your taste persona and "more like this", all computed in the br
 | Recommenders | [`notebooks/03_recommenders.ipynb`](notebooks/03_recommenders.ipynb) | Evaluation protocol, live EASE run, full benchmark, rating vs ranking, cold start |
 | Library | [`src/movierec/`](src/movierec) | Data download with checksum, splits, features, 11 models, metrics, clustering, report and charts |
 | Full study | `python -m movierec report` | Re-runs everything and writes [`reports/results.md`](reports/results.md), every figure in [`reports/figures/`](reports/figures) and every table in [`reports/metrics/`](reports/metrics) |
-| Web demo | [`web/index.html`](web/index.html) | Golden-ratio design, live search, recommendations, personas, movie map, charts; models exported by `python -m movierec export-web` |
+| Web demo | [`web/index.html`](web/index.html) | Golden-ratio design, live search, recommendations, personas, movie map, charts; models exported by `python -m movierec export-web`, published as a static site on Vercel |
 | Streamlit app | [`app/streamlit_app.py`](app/streamlit_app.py) | Recommendations for new and existing viewers, persona card, similar movies |
-| Tests | [`tests/`](tests) | 96 tests on a synthetic MovieLens-shaped dataset, run by GitHub Actions on Python 3.11 and 3.13 |
+| Tests | [`tests/`](tests) | 98 tests on a synthetic MovieLens-shaped dataset, run by GitHub Actions on Python 3.11 and 3.13 |
 
 ## Key findings
 
@@ -187,11 +187,12 @@ python -m movierec download         # MovieLens 1M, checksum-verified (about 6 M
 python -m movierec report           # the full study, about 8 minutes: reports/
 python -m movierec export-web       # models for the browser demo: web/data/
 python -m movierec serve-web        # open http://127.0.0.1:8000/local.html
+python -m movierec build-site       # the demo as a static site in site/, for any host
 streamlit run app/streamlit_app.py  # the Streamlit app
-pytest                              # 96 tests, no download needed
+pytest                              # 98 tests, no download needed
 ```
 
-The same steps are available as `make data`, `make report`, `make web`, `make serve`, `make app`, `make notebooks` and `make test`.
+The same steps are available as `make data`, `make report`, `make web`, `make serve`, `make site`, `make app`, `make notebooks` and `make test`. The live demo is `site/` deployed with `npx vercel deploy site --prod`; the page needs no server code, so any static host works.
 
 Recommendations from the command line:
 
@@ -248,9 +249,9 @@ Movies similar to Fargo (1996):
 │   ├── experiments.py          benchmarks, cold start, clustering study
 │   ├── report.py, plots.py     python -m movierec report
 │   ├── service.py              train-once, query-many recommender (CLI, app)
-│   └── webexport.py            models to JSON for the browser demo
+│   └── webexport.py            models to JSON, local preview and static site for the demo
 ├── tests/                      pytest suite on synthetic data
-└── web/index.html              the browser demo
+└── web/                        the browser demo (index.html) and its link-preview card
 ```
 
 ## Limitations and next steps
