@@ -1,0 +1,957 @@
+{
+  "eda": {
+    "ratings": 1000209,
+    "users": 6040,
+    "movies_in_catalogue": 3883,
+    "movies_rated": 3706,
+    "density": 0.044683625622312845,
+    "mean_rating": 3.581564453029317,
+    "first_rating": "2000-04-25",
+    "last_rating": "2003-02-28",
+    "top_1pct_share": 0.08731175184386464,
+    "top_10pct_share": 0.4445410909119994,
+    "top_20pct_share": 0.6516408070713221,
+    "gini": 0.6335616301416965,
+    "median_ratings_per_movie": 123.5,
+    "share_movies_under_20_ratings": 0.17889908256880735,
+    "max_ratings_per_movie": 3428,
+    "min_ratings_per_user": 20,
+    "median_ratings_per_user": 96.0,
+    "mean_ratings_per_user": 165.5975165562914,
+    "max_ratings_per_user": 2314,
+    "share_users_all_ratings_within_24h": 0.6293046357615895,
+    "share_ratings_in_first_24h": 0.723573773081426,
+    "gini_ratings_per_user": 0.5286242435264804,
+    "popularity_vs_mean_rating": {
+      "spearman_rho": 0.3636479157581492,
+      "p_value": 8.621120930068014e-96,
+      "movies": 3043
+    },
+    "share_female_users": 0.28294701986754967
+  },
+  "personas": {
+    "chosen_k": 5,
+    "silhouette": 0.15068114206495925,
+    "davies_bouldin": 1.6936677993751037,
+    "stability_ari": 0.9543045463848948,
+    "pca_variance_explained": 0.7504915371926002,
+    "personas": [
+      {
+        "persona": "Big-appetite generalists",
+        "users": 2199,
+        "share_of_users": 0.3640728476821192,
+        "top_genres": [
+          "Children's",
+          "Animation",
+          "Fantasy"
+        ],
+        "signature_movies": [
+          "The Secret of NIMH (1982)",
+          "Encino Man (1992)",
+          "Howard the Duck (1986)"
+        ]
+      },
+      {
+        "persona": "Arthouse & drama lovers",
+        "users": 1197,
+        "share_of_users": 0.19817880794701986,
+        "top_genres": [
+          "Documentary",
+          "Drama",
+          "Romance"
+        ],
+        "signature_movies": [
+          "The Sweet Hereafter (1997)",
+          "Boys Don't Cry (1999)",
+          "Snow Falling on Cedars (1999)"
+        ]
+      },
+      {
+        "persona": "Action & sci-fi thrill-seekers",
+        "users": 1037,
+        "share_of_users": 0.1716887417218543,
+        "top_genres": [
+          "Sci-Fi",
+          "Action",
+          "Horror"
+        ],
+        "signature_movies": [
+          "The Thing (1982)",
+          "Universal Soldier (1992)",
+          "Predator 2 (1990)"
+        ]
+      },
+      {
+        "persona": "Classic-film buffs",
+        "users": 931,
+        "share_of_users": 0.1541390728476821,
+        "top_genres": [
+          "Film-Noir",
+          "Documentary",
+          "Mystery"
+        ],
+        "signature_movies": [
+          "Grand Illusion (Grande illusion, La) (1937)",
+          "The Pawnbroker (1965)",
+          "Laura (1944)"
+        ]
+      },
+      {
+        "persona": "Family & feel-good fans",
+        "users": 676,
+        "share_of_users": 0.1119205298013245,
+        "top_genres": [
+          "Children's",
+          "Animation",
+          "Musical"
+        ],
+        "signature_movies": [
+          "101 Dalmatians (1996)",
+          "Emma (1996)",
+          "While You Were Sleeping (1995)"
+        ]
+      }
+    ],
+    "method_comparison": [
+      {
+        "method": "K-Means",
+        "clusters_found": 5,
+        "noise_share": 0.0,
+        "largest_cluster_share": 0.3640728476821192,
+        "silhouette": 0.15068114206495925,
+        "ari_vs_kmeans": 1.0
+      },
+      {
+        "method": "Gaussian mixture",
+        "clusters_found": 5,
+        "noise_share": 0.0,
+        "largest_cluster_share": 0.29685430463576157,
+        "silhouette": 0.04558442741814817,
+        "ari_vs_kmeans": 0.24765236631346396
+      },
+      {
+        "method": "Agglomerative (Ward)",
+        "clusters_found": 5,
+        "noise_share": 0.0,
+        "largest_cluster_share": 0.2730132450331126,
+        "silhouette": 0.08351729660102183,
+        "ari_vs_kmeans": 0.37352700420664453
+      },
+      {
+        "method": "HDBSCAN (density)",
+        "clusters_found": 0,
+        "noise_share": 1.0,
+        "largest_cluster_share": 0.0,
+        "silhouette": NaN,
+        "ari_vs_kmeans": 0.0
+      }
+    ],
+    "hdbscan": [
+      {
+        "min_cluster_size": 10,
+        "clusters_found": 0,
+        "noise_share": 1.0,
+        "largest_cluster_share": 0.0
+      },
+      {
+        "min_cluster_size": 25,
+        "clusters_found": 0,
+        "noise_share": 1.0,
+        "largest_cluster_share": 0.0
+      },
+      {
+        "min_cluster_size": 50,
+        "clusters_found": 0,
+        "noise_share": 1.0,
+        "largest_cluster_share": 0.0
+      },
+      {
+        "min_cluster_size": 100,
+        "clusters_found": 0,
+        "noise_share": 1.0,
+        "largest_cluster_share": 0.0
+      },
+      {
+        "min_cluster_size": 200,
+        "clusters_found": 0,
+        "noise_share": 1.0,
+        "largest_cluster_share": 0.0
+      }
+    ],
+    "demographic_association": [
+      {
+        "variable": "gender",
+        "chi2": 445.4455548922463,
+        "dof": 4,
+        "p_value": 4.1921514429289346e-95,
+        "cramers_v": 0.27156815729206485
+      },
+      {
+        "variable": "age_group",
+        "chi2": 746.02228915859,
+        "dof": 24,
+        "p_value": 5.0590154673394224e-142,
+        "cramers_v": 0.1757225256141619
+      },
+      {
+        "variable": "occupation",
+        "chi2": 584.1213311249477,
+        "dof": 80,
+        "p_value": 1.1628284192299404e-77,
+        "cramers_v": 0.15549021645785974
+      }
+    ]
+  },
+  "movie_clusters": {
+    "chosen_k": 12,
+    "movies_clustered": 2514,
+    "silhouette_range": [
+      0.07042264791068376,
+      0.08517393081000395
+    ],
+    "nmi_vs_primary_genre": 0.19918514704816206,
+    "clusters": [
+      {
+        "name": "Drama & Comedy \u00b7 1990s \u00b7 \u26053.9",
+        "movies": 330,
+        "mean_rating": 3.869357999762442,
+        "examples": [
+          "Fargo (1996)",
+          "Being John Malkovich (1999)",
+          "Galaxy Quest (1999)",
+          "Election (1999)"
+        ]
+      },
+      {
+        "name": "Romance & Thriller \u00b7 1990s \u00b7 \u26053.0",
+        "movies": 279,
+        "mean_rating": 3.038261691072272,
+        "examples": [
+          "Arachnophobia (1990)",
+          "Mission: Impossible 2 (2000)",
+          "From Dusk Till Dawn (1996)",
+          "Deep Impact (1998)"
+        ]
+      },
+      {
+        "name": "Drama & Thriller \u00b7 1950s \u00b7 \u26054.1",
+        "movies": 267,
+        "mean_rating": 4.149177214495077,
+        "examples": [
+          "The Wizard of Oz (1939)",
+          "2001: A Space Odyssey (1968)",
+          "Casablanca (1942)",
+          "Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb (1963)"
+        ]
+      },
+      {
+        "name": "Children's & Comedy \u00b7 1990s \u00b7 \u26052.8",
+        "movies": 246,
+        "mean_rating": 2.7577202250569086,
+        "examples": [
+          "Honey, I Shrunk the Kids (1989)",
+          "The Nutty Professor (1996)",
+          "The Rocketeer (1991)",
+          "The Addams Family (1991)"
+        ]
+      },
+      {
+        "name": "Drama & Comedy \u00b7 1990s \u00b7 \u26053.4",
+        "movies": 228,
+        "mean_rating": 3.3959916142557653,
+        "examples": [
+          "The Blair Witch Project (1999)",
+          "The Rocky Horror Picture Show (1975)",
+          "The Big Lebowski (1998)",
+          "Gattaca (1997)"
+        ]
+      },
+      {
+        "name": "Drama & Action \u00b7 1980s \u00b7 \u26054.1",
+        "movies": 219,
+        "mean_rating": 4.066317602480193,
+        "examples": [
+          "American Beauty (1999)",
+          "Star Wars: Episode IV - A New Hope (1977)",
+          "Star Wars: Episode V - The Empire Strikes Back (1980)",
+          "Star Wars: Episode VI - Return of the Jedi (1983)"
+        ]
+      },
+      {
+        "name": "Comedy & Action \u00b7 1980s \u00b7 \u26052.9",
+        "movies": 194,
+        "mean_rating": 2.9402966676254265,
+        "examples": [
+          "Tron (1982)",
+          "Spaceballs (1987)",
+          "Superman II (1980)",
+          "Desperately Seeking Susan (1985)"
+        ]
+      },
+      {
+        "name": "Action & Thriller \u00b7 1990s \u00b7 \u26052.7",
+        "movies": 182,
+        "mean_rating": 2.74466788543571,
+        "examples": [
+          "The Lost World: Jurassic Park (1997)",
+          "Twister (1996)",
+          "Batman Returns (1992)",
+          "Alien\u00b3 (1992)"
+        ]
+      },
+      {
+        "name": "Action & Adventure \u00b7 1990s \u00b7 \u26053.5",
+        "movies": 178,
+        "mean_rating": 3.5149089483839844,
+        "examples": [
+          "Jurassic Park (1993)",
+          "Men in Black (1997)",
+          "Star Wars: Episode I - The Phantom Menace (1999)",
+          "Total Recall (1990)"
+        ]
+      },
+      {
+        "name": "Musical & Animation \u00b7 1980s \u00b7 \u26053.7",
+        "movies": 175,
+        "mean_rating": 3.704620336769864,
+        "examples": [
+          "Who Framed Roger Rabbit? (1988)",
+          "Babe (1995)",
+          "A Bug's Life (1998)",
+          "Clueless (1995)"
+        ]
+      },
+      {
+        "name": "Horror & Sci-Fi \u00b7 1980s \u00b7 \u26052.5",
+        "movies": 117,
+        "mean_rating": 2.519248767704499,
+        "examples": [
+          "The Amityville Horror (1979)",
+          "The Fly II (1989)",
+          "Hellraiser (1987)",
+          "A Nightmare on Elm Street Part 2: Freddy's Revenge (1985)"
+        ]
+      },
+      {
+        "name": "Horror & Sci-Fi \u00b7 1970s \u00b7 \u26053.6",
+        "movies": 99,
+        "mean_rating": 3.5703394396551724,
+        "examples": [
+          "Beetlejuice (1988)",
+          "South Park: Bigger, Longer and Uncut (1999)",
+          "Robocop (1987)",
+          "Planet of the Apes (1968)"
+        ]
+      }
+    ]
+  },
+  "splits": {
+    "train_ratings": 800193,
+    "test_ratings": 200016,
+    "fit_ratings": 640166,
+    "validation_ratings": 160027
+  },
+  "ranking": [
+    {
+      "model": "EASE (linear autoencoder)",
+      "family": "Collaborative",
+      "val_ndcg": 0.10772193399068787,
+      "ndcg": 0.12304609562093553,
+      "ndcg_ci_low": 0.11899675038116819,
+      "ndcg_ci_high": 0.12736994784252112,
+      "precision": 0.10046916890080428,
+      "recall": 0.08661809747572562,
+      "hit_rate": 0.524798927613941,
+      "coverage": 0.16907553858740115,
+      "long_tail_share": 0.022939008042895392,
+      "novelty_bits": 1.9542254209518433,
+      "users_evaluated": 5968,
+      "scoring_seconds": 1.2354687329998342,
+      "diversity": 0.6388685859124977,
+      "fit_seconds": 2.6054667879998306
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "family": "Collaborative",
+      "val_ndcg": 0.10330499629194165,
+      "ndcg": 0.1194301815678123,
+      "ndcg_ci_low": 0.1150904772184447,
+      "ndcg_ci_high": 0.12366933717689924,
+      "precision": 0.09820710455764076,
+      "recall": 0.08151826387680582,
+      "hit_rate": 0.5003351206434317,
+      "coverage": 0.17071175347695663,
+      "long_tail_share": 0.040264745308311034,
+      "novelty_bits": 2.137427806854248,
+      "users_evaluated": 5968,
+      "scoring_seconds": 0.31364762100020016,
+      "diversity": 0.6260138447349067,
+      "fit_seconds": 0.1232155360003162
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "family": "Collaborative",
+      "val_ndcg": 0.11258510071243584,
+      "ndcg": 0.11697575121426552,
+      "ndcg_ci_low": 0.1132621687832988,
+      "ndcg_ci_high": 0.1211594638891693,
+      "precision": 0.09576072386058981,
+      "recall": 0.08012915994249892,
+      "hit_rate": 0.506367292225201,
+      "coverage": 0.15844014180529042,
+      "long_tail_share": 0.018599195710455763,
+      "novelty_bits": 1.938126802444458,
+      "users_evaluated": 5968,
+      "scoring_seconds": 3.8229717089998303,
+      "diversity": 0.6106210530048096,
+      "fit_seconds": 1.8175553170003695
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "family": "Clustering",
+      "val_ndcg": 0.09455983428961719,
+      "ndcg": 0.10752886882163554,
+      "ndcg_ci_low": 0.10370755989556635,
+      "ndcg_ci_high": 0.11134404223830723,
+      "precision": 0.0907171581769437,
+      "recall": 0.06491955094767647,
+      "hit_rate": 0.4534182305630027,
+      "coverage": 0.13853286064903192,
+      "long_tail_share": 0.02920576407506703,
+      "novelty_bits": 1.9208754301071167,
+      "users_evaluated": 5968,
+      "scoring_seconds": 0.24892529099997773,
+      "diversity": 0.6075459448170549,
+      "fit_seconds": 0.6762391239999488
+    },
+    {
+      "model": "Most popular",
+      "family": "Baseline",
+      "val_ndcg": 0.07900370020043102,
+      "ndcg": 0.09119384369092504,
+      "ndcg_ci_low": 0.08761674278700249,
+      "ndcg_ci_high": 0.09527563551023241,
+      "precision": 0.08017761394101877,
+      "recall": 0.04780132804838059,
+      "hit_rate": 0.39242627345844505,
+      "coverage": 0.032451595309517314,
+      "long_tail_share": 0.0,
+      "novelty_bits": 1.3987749814987183,
+      "users_evaluated": 5968,
+      "scoring_seconds": 0.2690586870003244,
+      "diversity": 0.6313403449756604,
+      "fit_seconds": 0.0012912809997942531
+    },
+    {
+      "model": "Top rated (Bayesian average)",
+      "family": "Baseline",
+      "val_ndcg": 0.07551077385369033,
+      "ndcg": 0.0886271285893877,
+      "ndcg_ci_low": 0.08495635726370357,
+      "ndcg_ci_high": 0.09237621359634479,
+      "precision": 0.07878686327077748,
+      "recall": 0.04858982521867083,
+      "hit_rate": 0.3815348525469169,
+      "coverage": 0.03354240523588765,
+      "long_tail_share": 0.00043565683646107356,
+      "novelty_bits": 1.535098671913147,
+      "users_evaluated": 5968,
+      "scoring_seconds": 0.27591867400042247,
+      "diversity": 0.6742577813702478,
+      "fit_seconds": 0.006196586000442039
+    },
+    {
+      "model": "Content-based (genres + decade)",
+      "family": "Content-based",
+      "val_ndcg": 0.035393406927644804,
+      "ndcg": 0.03432757563695269,
+      "ndcg_ci_low": 0.03222001131302304,
+      "ndcg_ci_high": 0.03656785949687778,
+      "precision": 0.02558646112600536,
+      "recall": 0.02590732488751613,
+      "hit_rate": 0.19068364611260052,
+      "coverage": 0.5126806653940551,
+      "long_tail_share": 0.5865951742627347,
+      "novelty_bits": 4.329671859741211,
+      "users_evaluated": 5968,
+      "scoring_seconds": 0.38221023499954754,
+      "diversity": 0.0798671068984708,
+      "fit_seconds": 0.001758785000674834
+    },
+    {
+      "model": "Biased MF (ALS), tuned for RMSE",
+      "family": "Collaborative",
+      "val_ndcg": 0.019793564508951075,
+      "ndcg": 0.020238851775165982,
+      "ndcg_ci_low": 0.01889819442642091,
+      "ndcg_ci_high": 0.02179760485442837,
+      "precision": 0.021179624664879357,
+      "recall": 0.014382625588293231,
+      "hit_rate": 0.15315013404825736,
+      "coverage": 0.1461685301336242,
+      "long_tail_share": 0.7839142091152815,
+      "novelty_bits": 7.6328444480896,
+      "users_evaluated": 5968,
+      "scoring_seconds": 0.48361399700024776,
+      "diversity": 0.6207261126273059,
+      "fit_seconds": 47.17431862400008
+    }
+  ],
+  "ranking_significance": {
+    "EASE (linear autoencoder) vs PureSVD (truncated SVD)": {
+      "mean_difference": 0.0036159140531232393,
+      "ci_low": 0.0012519334007441184,
+      "ci_high": 0.005886291193859744,
+      "share_of_resamples_a_not_better": 0.002
+    },
+    "EASE (linear autoencoder) vs Most popular": {
+      "mean_difference": 0.0318522519300105,
+      "ci_low": 0.02788674281861689,
+      "ci_high": 0.03561002415853743,
+      "share_of_resamples_a_not_better": 0.0
+    }
+  },
+  "rating": [
+    {
+      "model": "Biased MF (ALS)",
+      "family": "Collaborative",
+      "val_rmse": 0.8717866392075184,
+      "rmse": 0.876465764901307,
+      "mae": 0.6894637308972963,
+      "ratings_evaluated": 200016,
+      "fit_seconds": 47.843787408000026
+    },
+    {
+      "model": "Item-kNN (baseline-adjusted)",
+      "family": "Collaborative",
+      "val_rmse": 0.8789520880780692,
+      "rmse": 0.8821857432296225,
+      "mae": 0.6890475119806159,
+      "ratings_evaluated": 200016,
+      "fit_seconds": 3.5377365800004554
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "family": "Clustering",
+      "val_rmse": 0.9117893779631241,
+      "rmse": 0.9198986776870707,
+      "mae": 0.7228133264317711,
+      "ratings_evaluated": 200016,
+      "fit_seconds": 0.340335784000672
+    },
+    {
+      "model": "Baseline (user + movie bias)",
+      "family": "Baseline",
+      "val_rmse": 0.9119356839847452,
+      "rmse": 0.9207824786760365,
+      "mae": 0.7233913470518657,
+      "ratings_evaluated": 200016,
+      "fit_seconds": 0.12206871699982003
+    },
+    {
+      "model": "Global mean",
+      "family": "Baseline",
+      "val_rmse": 1.1200511773701065,
+      "rmse": 1.14728442448579,
+      "mae": 0.9444097576213067,
+      "ratings_evaluated": 200016,
+      "fit_seconds": 0.00037600599989673356
+    }
+  ],
+  "best_params": {
+    "ranking": {
+      "Most popular": {},
+      "Top rated (Bayesian average)": {
+        "prior_strength": 20000
+      },
+      "Content-based (genres + decade)": {
+        "weighting": "liked"
+      },
+      "Taste clusters (K-Means)": {
+        "n_clusters": 32
+      },
+      "Item-kNN (cosine)": {
+        "k": 1600
+      },
+      "PureSVD (truncated SVD)": {
+        "n_factors": 15
+      },
+      "EASE (linear autoencoder)": {
+        "l2": 10000
+      },
+      "Biased MF (ALS), tuned for RMSE": {
+        "n_factors": 100,
+        "reg": 0.1
+      }
+    },
+    "rating": {
+      "Global mean": {},
+      "Baseline (user + movie bias)": {
+        "reg_user": 3,
+        "reg_item": 3
+      },
+      "Taste clusters (K-Means)": {
+        "n_clusters": 8
+      },
+      "Item-kNN (baseline-adjusted)": {
+        "k": 40
+      },
+      "Biased MF (ALS)": {
+        "n_factors": 100,
+        "reg": 0.1
+      }
+    }
+  },
+  "cold_start": [
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 1,
+      "ndcg": 0.25962290600425203,
+      "ndcg_ci_low": 0.2450226734992499,
+      "ndcg_ci_high": 0.27432546272670766,
+      "hit_rate": 0.7598130841121495,
+      "precision": 0.2608411214953271,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 1,
+      "ndcg": 0.20384706825055068,
+      "ndcg_ci_low": 0.18979283213151282,
+      "ndcg_ci_high": 0.21699151341076092,
+      "hit_rate": 0.6373831775700934,
+      "precision": 0.19579439252336447,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 1,
+      "ndcg": 0.1610738610998851,
+      "ndcg_ci_low": 0.14915950973871384,
+      "ndcg_ci_high": 0.17395526764157673,
+      "hit_rate": 0.525233644859813,
+      "precision": 0.15841121495327104,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 1,
+      "ndcg": 0.19518786902955365,
+      "ndcg_ci_low": 0.18290201962223346,
+      "ndcg_ci_high": 0.20894451600748282,
+      "hit_rate": 0.6009345794392523,
+      "precision": 0.18663551401869163,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 1,
+      "ndcg": 0.16276116667147605,
+      "ndcg_ci_low": 0.151274443036596,
+      "ndcg_ci_high": 0.17477602674315731,
+      "hit_rate": 0.5411214953271029,
+      "precision": 0.16065420560747665,
+      "users": 1070
+    },
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 2,
+      "ndcg": 0.2621003946542673,
+      "ndcg_ci_low": 0.2477622511360264,
+      "ndcg_ci_high": 0.276990667377898,
+      "hit_rate": 0.7626168224299066,
+      "precision": 0.26336448598130835,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 2,
+      "ndcg": 0.2135939954776217,
+      "ndcg_ci_low": 0.19936611359836579,
+      "ndcg_ci_high": 0.22691474122009783,
+      "hit_rate": 0.6598130841121496,
+      "precision": 0.20485981308411214,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 2,
+      "ndcg": 0.21097710554960192,
+      "ndcg_ci_low": 0.1964674892819384,
+      "ndcg_ci_high": 0.22601966436496648,
+      "hit_rate": 0.6280373831775701,
+      "precision": 0.20878504672897197,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 2,
+      "ndcg": 0.22032790653782022,
+      "ndcg_ci_low": 0.20504482060184606,
+      "ndcg_ci_high": 0.23503376503911425,
+      "hit_rate": 0.6429906542056075,
+      "precision": 0.21355140186915889,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 2,
+      "ndcg": 0.20529930566159874,
+      "ndcg_ci_low": 0.1909022552384303,
+      "ndcg_ci_high": 0.2185447540153873,
+      "hit_rate": 0.6364485981308411,
+      "precision": 0.2029906542056075,
+      "users": 1070
+    },
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 3,
+      "ndcg": 0.2651418275193372,
+      "ndcg_ci_low": 0.2501442381309096,
+      "ndcg_ci_high": 0.2797126021514137,
+      "hit_rate": 0.7663551401869159,
+      "precision": 0.26616822429906545,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 3,
+      "ndcg": 0.2296774753040122,
+      "ndcg_ci_low": 0.2167744031412606,
+      "ndcg_ci_high": 0.24312195765272074,
+      "hit_rate": 0.6831775700934579,
+      "precision": 0.22102803738317758,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 3,
+      "ndcg": 0.23585731921080602,
+      "ndcg_ci_low": 0.22104341868920177,
+      "ndcg_ci_high": 0.249381923985638,
+      "hit_rate": 0.6813084112149532,
+      "precision": 0.23130841121495327,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 3,
+      "ndcg": 0.23977241537236146,
+      "ndcg_ci_low": 0.22531719410618176,
+      "ndcg_ci_high": 0.25543174619167563,
+      "hit_rate": 0.6700934579439253,
+      "precision": 0.23429906542056078,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 3,
+      "ndcg": 0.22516043218848186,
+      "ndcg_ci_low": 0.21164803961467862,
+      "ndcg_ci_high": 0.23935004759286577,
+      "hit_rate": 0.6682242990654206,
+      "precision": 0.22355140186915887,
+      "users": 1070
+    },
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 5,
+      "ndcg": 0.27224966337028417,
+      "ndcg_ci_low": 0.2572218293699363,
+      "ndcg_ci_high": 0.28703331997060594,
+      "hit_rate": 0.7747663551401869,
+      "precision": 0.2736448598130841,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 5,
+      "ndcg": 0.24321805658415208,
+      "ndcg_ci_low": 0.22814124280126735,
+      "ndcg_ci_high": 0.2574458905968893,
+      "hit_rate": 0.6925233644859813,
+      "precision": 0.2336448598130841,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 5,
+      "ndcg": 0.26440452841011114,
+      "ndcg_ci_low": 0.2492638839949611,
+      "ndcg_ci_high": 0.27971918610045277,
+      "hit_rate": 0.708411214953271,
+      "precision": 0.25757009345794396,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 5,
+      "ndcg": 0.26635501753205226,
+      "ndcg_ci_low": 0.2511100895750243,
+      "ndcg_ci_high": 0.28169225287974886,
+      "hit_rate": 0.711214953271028,
+      "precision": 0.26186915887850465,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 5,
+      "ndcg": 0.25977455698801905,
+      "ndcg_ci_low": 0.2448150698561585,
+      "ndcg_ci_high": 0.275275303096693,
+      "hit_rate": 0.702803738317757,
+      "precision": 0.25448598130841116,
+      "users": 1070
+    },
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 10,
+      "ndcg": 0.29372766641088094,
+      "ndcg_ci_low": 0.2775648041242102,
+      "ndcg_ci_high": 0.30932340492879284,
+      "hit_rate": 0.7813084112149533,
+      "precision": 0.2890654205607477,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 10,
+      "ndcg": 0.2659885219838711,
+      "ndcg_ci_low": 0.2518376132228174,
+      "ndcg_ci_high": 0.2825312926347184,
+      "hit_rate": 0.7411214953271028,
+      "precision": 0.2531775700934579,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 10,
+      "ndcg": 0.3105304949737888,
+      "ndcg_ci_low": 0.2957047214203812,
+      "ndcg_ci_high": 0.3255940442307585,
+      "hit_rate": 0.8186915887850468,
+      "precision": 0.30439252336448597,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 10,
+      "ndcg": 0.27953387510794053,
+      "ndcg_ci_low": 0.2653797723896955,
+      "ndcg_ci_high": 0.2944859839989722,
+      "hit_rate": 0.7869158878504673,
+      "precision": 0.27065420560747666,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 10,
+      "ndcg": 0.2780418004204129,
+      "ndcg_ci_low": 0.26523278897983066,
+      "ndcg_ci_high": 0.2925238668060807,
+      "hit_rate": 0.805607476635514,
+      "precision": 0.2733644859813084,
+      "users": 1070
+    },
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 15,
+      "ndcg": 0.309434725013642,
+      "ndcg_ci_low": 0.2931703435859452,
+      "ndcg_ci_high": 0.32583559128894224,
+      "hit_rate": 0.7850467289719626,
+      "precision": 0.30233644859813086,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 15,
+      "ndcg": 0.29133862883455297,
+      "ndcg_ci_low": 0.27712052457789255,
+      "ndcg_ci_high": 0.30608545911138524,
+      "hit_rate": 0.7672897196261682,
+      "precision": 0.275607476635514,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 15,
+      "ndcg": 0.3544726578179089,
+      "ndcg_ci_low": 0.3393398965116364,
+      "ndcg_ci_high": 0.37050795509185824,
+      "hit_rate": 0.8700934579439252,
+      "precision": 0.3451401869158878,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 15,
+      "ndcg": 0.31485215232640273,
+      "ndcg_ci_low": 0.29967268865832486,
+      "ndcg_ci_high": 0.32903169239103747,
+      "hit_rate": 0.8308411214953271,
+      "precision": 0.30401869158878503,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 15,
+      "ndcg": 0.3163727603945339,
+      "ndcg_ci_low": 0.3015209462268181,
+      "ndcg_ci_high": 0.32973723207369693,
+      "hit_rate": 0.8364485981308412,
+      "precision": 0.3078504672897196,
+      "users": 1070
+    },
+    {
+      "model": "Most popular",
+      "onboarding_ratings": 20,
+      "ndcg": 0.32177838622045096,
+      "ndcg_ci_low": 0.3053513001312713,
+      "ndcg_ci_high": 0.33867979380282404,
+      "hit_rate": 0.7859813084112149,
+      "precision": 0.31355140186915886,
+      "users": 1070
+    },
+    {
+      "model": "Taste clusters (K-Means)",
+      "onboarding_ratings": 20,
+      "ndcg": 0.323250094818734,
+      "ndcg_ci_low": 0.306838084063143,
+      "ndcg_ci_high": 0.3377603564411801,
+      "hit_rate": 0.797196261682243,
+      "precision": 0.3080373831775701,
+      "users": 1070
+    },
+    {
+      "model": "Item-kNN (cosine)",
+      "onboarding_ratings": 20,
+      "ndcg": 0.40492357912749627,
+      "ndcg_ci_low": 0.38916399290613535,
+      "ndcg_ci_high": 0.42022943844332133,
+      "hit_rate": 0.8878504672897196,
+      "precision": 0.38579439252336445,
+      "users": 1070
+    },
+    {
+      "model": "PureSVD (truncated SVD)",
+      "onboarding_ratings": 20,
+      "ndcg": 0.3678368738135137,
+      "ndcg_ci_low": 0.35141189701010966,
+      "ndcg_ci_high": 0.38397352401023394,
+      "hit_rate": 0.8728971962616823,
+      "precision": 0.35130841121495326,
+      "users": 1070
+    },
+    {
+      "model": "EASE (linear autoencoder)",
+      "onboarding_ratings": 20,
+      "ndcg": 0.37456773291935747,
+      "ndcg_ci_low": 0.35847207413610915,
+      "ndcg_ci_high": 0.3894372083173057,
+      "hit_rate": 0.891588785046729,
+      "precision": 0.3591588785046729,
+      "users": 1070
+    }
+  ]
+}

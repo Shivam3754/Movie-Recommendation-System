@@ -1,0 +1,44 @@
+{
+  "ranking": {
+    "Most popular": {},
+    "Top rated (Bayesian average)": {
+      "prior_strength": 20000
+    },
+    "Content-based (genres + decade)": {
+      "weighting": "liked"
+    },
+    "Taste clusters (K-Means)": {
+      "n_clusters": 32
+    },
+    "Item-kNN (cosine)": {
+      "k": 1600
+    },
+    "PureSVD (truncated SVD)": {
+      "n_factors": 15
+    },
+    "EASE (linear autoencoder)": {
+      "l2": 10000
+    },
+    "Biased MF (ALS), tuned for RMSE": {
+      "n_factors": 100,
+      "reg": 0.1
+    }
+  },
+  "rating": {
+    "Global mean": {},
+    "Baseline (user + movie bias)": {
+      "reg_user": 3,
+      "reg_item": 3
+    },
+    "Taste clusters (K-Means)": {
+      "n_clusters": 8
+    },
+    "Item-kNN (baseline-adjusted)": {
+      "k": 40
+    },
+    "Biased MF (ALS)": {
+      "n_factors": 100,
+      "reg": 0.1
+    }
+  }
+}

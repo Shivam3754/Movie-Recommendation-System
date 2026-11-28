@@ -1,0 +1,2014 @@
+<title>Movie Recommendation System</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Pick movies you love and get recommendations from an EASE model trained on the MovieLens 1M ratings, plus the clustering and evaluation behind it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* Layout concept: every split is 1 : φ (controls on the 1, results on the φ), spacing climbs
+   the Fibonacci numbers, type climbs a φ scale, posters are golden rectangles. */
+
+/* Registered colour tokens interpolate, so a theme change morphs instead of snapping. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #f3f4f6; }
+@property --surface { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --surface-2 { syntax: "<color>"; inherits: true; initial-value: #eceef2; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #14161b; }
+@property --ink-2 { syntax: "<color>"; inherits: true; initial-value: #565c67; }
+@property --ink-3 { syntax: "<color>"; inherits: true; initial-value: #80868f; }
+@property --line { syntax: "<color>"; inherits: true; initial-value: #dcdfe5; }
+@property --line-2 { syntax: "<color>"; inherits: true; initial-value: #c5cad3; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #d9a21f; }
+@property --accent-ink { syntax: "<color>"; inherits: true; initial-value: #7f5800; }
+@property --accent-soft { syntax: "<color>"; inherits: true; initial-value: #f7ebcd; }
+@property --grid { syntax: "<color>"; inherits: true; initial-value: #e6e8ec; }
+@property --axis { syntax: "<color>"; inherits: true; initial-value: #c3c7cf; }
+@property --s1 { syntax: "<color>"; inherits: true; initial-value: #257de0; }
+@property --s2 { syntax: "<color>"; inherits: true; initial-value: #f47230; }
+@property --s3 { syntax: "<color>"; inherits: true; initial-value: #00b894; }
+@property --s4 { syntax: "<color>"; inherits: true; initial-value: #f2a600; }
+@property --s5 { syntax: "<color>"; inherits: true; initial-value: #ee7fac; }
+@property --div-neg { syntax: "<color>"; inherits: true; initial-value: #1b64be; }
+@property --div-mid { syntax: "<color>"; inherits: true; initial-value: #efefef; }
+@property --div-pos { syntax: "<color>"; inherits: true; initial-value: #d23d3e; }
+@property --dot { syntax: "<color>"; inherits: true; initial-value: #b4b9c2; }
+@property --shadow { syntax: "<color>"; inherits: true; initial-value: #14161b14; }
+
+:root {
+  /* colour: cool projection-screen silver, ink, and a marquee gold for the golden ratio */
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --surface-2: #eceef2;
+  --ink: #14161b;
+  --ink-2: #565c67;
+  --ink-3: #80868f;
+  --line: #dcdfe5;
+  --line-2: #c5cad3;
+  --accent: #d9a21f;
+  --accent-ink: #7f5800;
+  --accent-soft: #f7ebcd;
+  --on-accent: #14161b;
+  --poster-ink: #f6f3ec;
+  --grid: #e6e8ec;
+  --axis: #c3c7cf;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --div-neg: #1b64be;
+  --div-mid: #efefef;
+  --div-pos: #d23d3e;
+  --dot: #b4b9c2;
+  --shadow: #14161b14;
+
+  /* type: condensed marquee display, technical text and data faces */
+  --font-display: "Big Shoulders Display", "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-text: "IBM Plex Sans", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* φ type scale with √φ half-steps: 12.6 · 16 · 20.4 · 25.9 · 32.9 · 41.9 · 53.3 · 67.8 px */
+  --fs-xs: 0.786rem;
+  --fs-0: 1rem;
+  --fs-1: 1.272rem;
+  --fs-2: 1.618rem;
+  --fs-3: 2.058rem;
+  --fs-4: 2.618rem;
+  --fs-5: 3.33rem;
+  --fs-6: 4.236rem;
+
+  /* Fibonacci spacing: 5 · 8 · 13 · 21 · 34 · 55 · 89 · 144 px */
+  --sp-1: 0.3125rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.8125rem;
+  --sp-4: 1.3125rem;
+  --sp-5: 2.125rem;
+  --sp-6: 3.4375rem;
+  --sp-7: 5.5625rem;
+  --sp-8: 9rem;
+  --r-1: 3px;
+  --r-2: 5px;
+  --r-3: 8px;
+  --r-4: 13px;
+  --r-5: 21px;
+
+  /* motion: 100 ms × φⁿ */
+  --t-1: 162ms;
+  --t-2: 262ms;
+  --t-3: 424ms;
+  --t-4: 685ms;
+  --ease: cubic-bezier(0.146, 0.618, 0.236, 1);
+  --ease-io: cubic-bezier(0.618, 0, 0.382, 1);
+  --page: 1236px;
+  --measure: 61.8ch;
+
+  transition: --bg var(--t-4) var(--ease-io), --surface var(--t-4) var(--ease-io), --surface-2 var(--t-4) var(--ease-io),
+    --ink var(--t-4) var(--ease-io), --ink-2 var(--t-4) var(--ease-io), --ink-3 var(--t-4) var(--ease-io),
+    --line var(--t-4) var(--ease-io), --line-2 var(--t-4) var(--ease-io), --accent var(--t-4) var(--ease-io),
+    --accent-ink var(--t-4) var(--ease-io), --accent-soft var(--t-4) var(--ease-io), --grid var(--t-4) var(--ease-io),
+    --axis var(--t-4) var(--ease-io), --s1 var(--t-4) var(--ease-io), --s2 var(--t-4) var(--ease-io),
+    --s3 var(--t-4) var(--ease-io), --s4 var(--t-4) var(--ease-io), --s5 var(--t-4) var(--ease-io),
+    --div-neg var(--t-4) var(--ease-io), --div-mid var(--t-4) var(--ease-io), --div-pos var(--t-4) var(--ease-io),
+    --dot var(--t-4) var(--ease-io), --shadow var(--t-4) var(--ease-io);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d0f13; --surface: #16191f; --surface-2: #1e2229; --ink: #eceef2; --ink-2: #a2a8b3; --ink-3: #747a86;
+    --line: #272b33; --line-2: #3a3f49; --accent: #e8b443; --accent-ink: #f2c766; --accent-soft: #3a2e14;
+    --grid: #2a2e35; --axis: #474b53; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+    --div-neg: #519ced; --div-mid: #383838; --div-pos: #eb6263; --dot: #4a505b; --shadow: #00000066;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d0f13; --surface: #16191f; --surface-2: #1e2229; --ink: #eceef2; --ink-2: #a2a8b3; --ink-3: #747a86;
+  --line: #272b33; --line-2: #3a3f49; --accent: #e8b443; --accent-ink: #f2c766; --accent-soft: #3a2e14;
+  --grid: #2a2e35; --axis: #474b53; --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b;
+  --div-neg: #519ced; --div-mid: #383838; --div-pos: #eb6263; --dot: #4a505b; --shadow: #00000066;
+  color-scheme: dark;
+}
+:root.theme-vt { transition: none; }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  background: var(--bg); color: var(--ink);
+  font: 400 var(--fs-0)/1.618 var(--font-text);
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure { margin: 0; }
+ol, ul { padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-1); }
+mark { background: var(--accent-soft); color: inherit; border-radius: 2px; padding: 0 1px; }
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+.wrap {
+  width: 100%; max-width: calc(var(--page) + 32px); margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.eyebrow {
+  font: 500 var(--fs-xs)/1.3 var(--font-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2);
+}
+.display {
+  font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; line-height: 0.94; text-wrap: balance;
+}
+h2.display { font-size: clamp(var(--fs-3), 1.6rem + 2.2vw, var(--fs-4)); }
+.lead { font-size: var(--fs-1); line-height: 1.5; color: var(--ink-2); max-width: var(--measure); text-wrap: pretty; }
+.prose { max-width: var(--measure); color: var(--ink-2); text-wrap: pretty; }
+.prose strong, .lead strong { color: var(--ink); font-weight: 600; }
+
+/* golden splits */
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); gap: var(--sp-5); align-items: start; }
+.split.rev { grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); }
+.split > * { min-width: 0; }
+@media (max-width: 899px) { .split, .split.rev { grid-template-columns: minmax(0, 1fr); gap: var(--sp-4); } }
+
+/* top bar */
+.topbar {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 9;
+  background: color-mix(in oklab, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter: saturate(1.2) blur(13px); backdrop-filter: saturate(1.2) blur(13px);
+  border-bottom: 1px solid var(--line);
+}
+.topbar .wrap { display: flex; align-items: center; gap: var(--sp-4); min-height: 55px; }
+.brand { display: inline-flex; align-items: baseline; gap: var(--sp-2); text-decoration: none; color: var(--ink); font: 500 var(--fs-0)/1 var(--font-mono); letter-spacing: -0.01em; }
+.brand-phi { font: 700 var(--fs-1)/1 var(--font-text); color: var(--accent-ink); }
+.nav { display: flex; gap: var(--sp-4); margin-left: auto; }
+.nav a { color: var(--ink-2); text-decoration: none; font-size: var(--fs-xs); font-family: var(--font-mono); letter-spacing: 0.06em; text-transform: uppercase; padding-block: var(--sp-2); border-bottom: 1px solid transparent; transition: color var(--t-1) var(--ease), border-color var(--t-1) var(--ease); }
+.nav a:hover { color: var(--ink); border-color: var(--accent); }
+.tools { display: flex; gap: var(--sp-2); }
+.nav + .tools { margin-left: var(--sp-2); }
+.icon-btn {
+  display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 50%;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  transition: background-color var(--t-1) var(--ease), border-color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
+}
+.icon-btn:hover { border-color: var(--ink-3); }
+.icon-btn:active { transform: scale(0.94); }
+.icon-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.icon-btn svg { width: 18px; height: 18px; }
+.phi-glyph { font: 700 18px/1 var(--font-text); }
+.theme-icon .sun, .theme-icon .moon { transform-origin: 12px 12px; transition: transform var(--t-4) var(--ease), opacity var(--t-3) var(--ease); }
+.theme-icon .moon { opacity: 0; transform: rotate(-89deg) scale(0.618); }
+.is-dark .theme-icon .sun { opacity: 0; transform: rotate(89deg) scale(0.618); }
+.is-dark .theme-icon .moon { opacity: 1; transform: none; }
+@media (max-width: 859px) { .nav { display: none; } .tools, .nav + .tools { margin-left: auto; } }
+@media (max-width: 639px) { .hero .specs { display: none; } .hero { padding-block: var(--sp-5) var(--sp-4); } }
+
+/* hero */
+.hero { padding-block: var(--sp-6) var(--sp-5); }
+.hero .split { align-items: end; }
+.hero h1 { font-size: clamp(var(--fs-4), 1.7rem + 5vw, var(--fs-6)); margin-block: var(--sp-3) var(--sp-4); }
+.hero h1 em { font-style: normal; color: var(--accent-ink); }
+.specs { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sp-1) var(--sp-4); padding: var(--sp-4); border: 1px solid var(--line); border-radius: var(--r-4); background: var(--surface); font-size: var(--fs-xs); }
+.specs dt { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); white-space: nowrap; }
+.specs dd { font-family: var(--font-mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.specs .spec-title { grid-column: 1 / -1; margin-bottom: var(--sp-2); }
+
+/* recommender */
+.tool { padding-bottom: var(--sp-7); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4); padding: var(--sp-4); box-shadow: 0 1px 2px var(--shadow), 0 13px 34px -21px var(--shadow); }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-3); }
+.panel h2 { font: 600 var(--fs-1)/1.2 var(--font-text); }
+.count-badge { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
+.text-btn { background: none; border: 0; padding: var(--sp-1) 0; color: var(--accent-ink); font-size: var(--fs-xs); font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; }
+.text-btn:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+.picks { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); min-height: 34px; }
+.chip {
+  display: inline-flex; align-items: center; gap: var(--sp-2); max-width: 100%;
+  padding: var(--sp-1) var(--sp-2) var(--sp-1) var(--sp-3); border-radius: var(--r-5);
+  background: var(--accent-soft); border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent); color: var(--ink);
+  font-size: var(--fs-xs); line-height: 1.35; animation: chip-in var(--t-3) var(--ease) backwards;
+}
+.chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip svg { width: 13px; height: 13px; flex: none; opacity: 0.7; }
+.chip:hover svg { opacity: 1; }
+@keyframes chip-in { from { opacity: 0.382; transform: scale(0.882); } }
+.example-note { margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); }
+.empty-picks { font-size: var(--fs-xs); color: var(--ink-2); padding-block: var(--sp-2); }
+.presets { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-3); }
+.preset {
+  border: 1px solid var(--line-2); background: transparent; border-radius: var(--r-5); padding: var(--sp-1) var(--sp-3);
+  font-size: var(--fs-xs); color: var(--ink-2); transition: border-color var(--t-1) var(--ease), color var(--t-1) var(--ease), background-color var(--t-1) var(--ease);
+}
+.preset:hover { color: var(--ink); border-color: var(--ink-3); }
+.preset[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--surface); }
+.divider { border: 0; border-top: 1px solid var(--line); margin: var(--sp-4) 0; }
+.search { position: relative; }
+.search svg { position: absolute; left: var(--sp-3); top: 50%; width: 20px; height: 20px; transform: translateY(-50%); color: var(--ink-3); pointer-events: none; }
+.search input {
+  width: 100%; padding: var(--sp-3) var(--sp-3) var(--sp-3) 2.618rem; border-radius: var(--r-3);
+  border: 1px solid var(--line-2); background: var(--bg); color: var(--ink); font-size: var(--fs-0); line-height: 1.4;
+  transition: border-color var(--t-1) var(--ease), box-shadow var(--t-2) var(--ease);
+}
+.search input::placeholder { color: var(--ink-3); }
+.search input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 30%, transparent); }
+.result-meta { display: flex; justify-content: space-between; gap: var(--sp-3); margin-block: var(--sp-3) var(--sp-2); font-size: var(--fs-xs); color: var(--ink-2); }
+.results { max-height: 610px; overflow-y: auto; overscroll-behavior: contain; margin-inline: calc(-1 * var(--sp-2)); padding-inline: var(--sp-2); scrollbar-width: thin; }
+.row {
+  display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center;
+  padding: var(--sp-2); border-radius: var(--r-3); transition: background-color var(--t-1) var(--ease);
+}
+.row:hover, .row:focus-within { background: var(--surface-2); }
+.row.is-picked { background: color-mix(in oklab, var(--accent-soft) 70%, transparent); }
+.row-main { display: contents; }
+.row-title { font-weight: 500; line-height: 1.3; overflow-wrap: anywhere; }
+.row-sub { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
+.row-actions { display: flex; gap: var(--sp-1); }
+.btn-add, .btn-sim {
+  display: inline-flex; align-items: center; gap: var(--sp-1); height: 34px; padding: 0 var(--sp-3);
+  border-radius: var(--r-5); border: 1px solid var(--line-2); background: var(--surface); color: var(--ink);
+  font-size: var(--fs-xs); font-weight: 500; white-space: nowrap;
+  transition: background-color var(--t-1) var(--ease), border-color var(--t-1) var(--ease), color var(--t-1) var(--ease), transform var(--t-2) var(--ease);
+}
+.btn-add:active, .btn-sim:active { transform: scale(0.94); }
+.btn-add:hover, .btn-sim:hover { border-color: var(--ink-3); }
+.btn-add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn-add svg, .btn-sim svg { width: 14px; height: 14px; }
+.btn-sim { width: 34px; padding: 0; justify-content: center; }
+.no-results { padding: var(--sp-4) var(--sp-2); color: var(--ink-2); font-size: var(--fs-xs); }
+
+/* posters: golden rectangles with their spiral */
+.poster {
+  position: relative; overflow: hidden; aspect-ratio: 1 / 1.618; max-width: 100%; border-radius: var(--r-3);
+  background-color: #2a2d35;
+  background-image:
+    radial-gradient(120% 61.8% at 61.8% 0%, oklch(0.62 var(--c, 0.11) var(--h, 250) / 0.55), transparent 61.8%),
+    linear-gradient(162deg, oklch(calc(0.5 + var(--j, 0)) var(--c, 0.11) var(--h, 250)) 0%, oklch(0.32 calc(var(--c, 0.11) * 0.8) var(--h, 250)) 61.8%, oklch(0.19 calc(var(--c, 0.11) * 0.5) var(--h, 250)) 100%);
+  color: var(--poster-ink); isolation: isolate;
+}
+.poster .spiral { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--poster-ink); opacity: 0.16; z-index: -1; transition: opacity var(--t-3) var(--ease); }
+.thumb { width: 34px; height: 55px; border-radius: var(--r-1); flex: none; aspect-ratio: auto; }
+.thumb .spiral { opacity: 0.22; }
+.poster-title {
+  position: absolute; left: 9%; right: 9%; bottom: 9%;
+  font: 800 var(--pt, var(--fs-1))/0.98 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em;
+  display: -webkit-box; -webkit-line-clamp: 5; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+  text-shadow: 0 1px 13px rgb(0 0 0 / 0.35);
+}
+.poster-top { position: absolute; left: 9%; right: 9%; top: 7%; display: flex; justify-content: space-between; font: 500 var(--fs-xs)/1 var(--font-mono); letter-spacing: 0.06em; opacity: 0.85; }
+
+/* persona strip */
+.persona-strip { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-4); padding: var(--sp-4); border-radius: var(--r-4); background: var(--surface); border: 1px solid var(--line); margin-bottom: var(--sp-5); }
+.persona-strip > * { min-width: 0; }
+.persona-name { font: 800 var(--fs-3)/0.98 var(--font-display); text-transform: uppercase; margin-block: var(--sp-2); text-wrap: balance; }
+.persona-why { color: var(--ink-2); font-size: var(--fs-xs); line-height: 1.55; }
+.persona-why b { color: var(--ink); font-weight: 600; }
+@media (max-width: 639px) { .persona-strip { grid-template-columns: minmax(0, 1fr); } }
+
+/* recommendations */
+.recs { container-type: inline-size; }
+.recs-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }
+.recs-head h2 { font: 800 var(--fs-3)/1 var(--font-display); text-transform: uppercase; }
+.recs-sub { font-size: var(--fs-xs); color: var(--ink-2); max-width: 46ch; }
+.rec-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sp-3); }
+.rec { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start; animation: rise var(--t-3) var(--ease) backwards; animation-delay: calc(var(--i, 0) * 34ms); }
+.rec .poster { width: 55px; border-radius: var(--r-2); }
+.rec .poster-title, .rec .poster-top { display: none; }
+.rec-rank { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
+.rec-title { font: 600 var(--fs-0)/1.3 var(--font-text); margin-top: 3px; overflow-wrap: anywhere; }
+.rec-meta { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.4; margin-top: 2px; }
+.rec-why { font-size: var(--fs-xs); line-height: 1.4; margin-top: var(--sp-1); color: var(--ink-2); }
+.rec-why b { color: var(--ink); font-weight: 600; }
+.meter { position: relative; height: 3px; margin-top: var(--sp-2); border-radius: 2px; background: var(--line); overflow: hidden; }
+.meter span { position: absolute; inset: 0 auto 0 0; width: calc(var(--v, 0) * 100%); background: var(--accent); border-radius: 2px; transition: width var(--t-4) var(--ease); }
+.rec-actions { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-1); }
+@keyframes rise { from { opacity: 0.382; transform: translateY(8px); } }
+@container (min-width: 600px) {
+  .rec-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-5) var(--sp-3); }
+  .rec { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .rec-actions { flex-direction: row; align-items: center; }
+  .rec .poster { width: 100%; border-radius: var(--r-3); transition: transform var(--t-3) var(--ease), box-shadow var(--t-3) var(--ease); }
+  .rec:hover .poster { transform: translateY(-3px); box-shadow: 0 13px 21px -13px var(--shadow); }
+  .rec .poster-title, .rec .poster-top { display: block; }
+  .rec .poster-top { display: flex; }
+  .rec .rec-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rec .rec-rank { display: none; }
+}
+.state-msg { padding: var(--sp-5) var(--sp-4); border: 1px dashed var(--line-2); border-radius: var(--r-4); color: var(--ink-2); font-size: var(--fs-xs); }
+.skeleton .poster { background: var(--surface-2); }
+.skeleton .bar { height: 10px; border-radius: 5px; background: var(--surface-2); margin-top: var(--sp-2); }
+
+/* sections */
+.section { padding-block: var(--sp-7); border-top: 1px solid var(--line); scroll-margin-top: 55px; }
+.section-head { display: grid; gap: var(--sp-4); margin-bottom: var(--sp-6); }
+.section-head .eyebrow { color: var(--accent-ink); margin-bottom: var(--sp-3); }
+
+figure.fig { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-4); padding: var(--sp-4); min-width: 0; }
+.fig-head { display: flex; flex-wrap: wrap; align-items: start; justify-content: space-between; gap: var(--sp-2) var(--sp-4); margin-bottom: var(--sp-4); }
+.fig-title { font: 600 var(--fs-0)/1.35 var(--font-text); }
+.fig-sub { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.5; margin-top: 2px; max-width: 60ch; }
+.fig-note { font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--sp-4); line-height: 1.55; }
+.table-btn { flex: none; }
+.table-wrap { overflow-x: auto; margin-top: var(--sp-4); border-top: 1px solid var(--line); }
+table.data { width: 100%; border-collapse: collapse; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+table.data th, table.data td { text-align: right; padding: var(--sp-2) var(--sp-3); border-bottom: 1px solid var(--line); white-space: nowrap; }
+table.data th:first-child, table.data td:first-child { text-align: left; white-space: normal; min-width: 10rem; }
+table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--ink-2); text-transform: uppercase; letter-spacing: 0.04em; }
+
+.legend { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); font-size: var(--fs-xs); color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: var(--sp-2); }
+.legend i { width: 13px; height: 3px; border-radius: 2px; background: var(--k); }
+.legend i.dot { width: 8px; height: 8px; border-radius: 50%; }
+.legend i.ring { width: 10px; height: 10px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--k); }
+
+/* HTML bar charts */
+.hbar { position: relative; }
+.hbar-axis, .hbar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr) 4.236rem; gap: var(--sp-3); align-items: center; }
+.hbar-axis { height: 21px; font: 400 var(--fs-xs)/1 var(--font-text); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.hbar-ticks { position: relative; height: 100%; }
+.hbar-ticks span { position: absolute; top: 3px; transform: translateX(-50%); white-space: nowrap; }
+.hbar-ticks span:first-child { transform: none; }
+.hbar-rows { position: relative; }
+.hbar-grid { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr) 4.236rem; gap: var(--sp-3); pointer-events: none; }
+.hbar-grid div { position: relative; grid-column: 2; }
+.hbar-grid i { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--grid); }
+.hbar-grid i.base { background: var(--axis); }
+.hbar-row { position: relative; min-height: 34px; padding-block: var(--sp-1); border-radius: var(--r-2); }
+.hbar-row:hover, .hbar-row.is-focus { background: color-mix(in oklab, var(--surface-2) 70%, transparent); }
+.hbar-label { font-size: var(--fs-xs); line-height: 1.3; color: var(--ink); padding-left: var(--sp-2); }
+.hbar-label small { display: block; color: var(--ink-2); font-size: 0.7rem; letter-spacing: 0.02em; }
+.hbar-track { position: relative; height: 13px; }
+.hbar-bar { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--v, 0) * 100%); background: var(--k, var(--s1)); border-radius: 0 4px 4px 0; transition: width var(--t-4) var(--ease), background-color var(--t-2) var(--ease); }
+.hbar-row.is-muted .hbar-bar { background: color-mix(in oklab, var(--k, var(--s1)) 45%, var(--surface)); }
+.hbar-ci { position: absolute; top: 50%; height: 0; border-top: 1.5px solid var(--ink); left: calc(var(--lo) * 100%); width: calc((var(--hi) - var(--lo)) * 100%); transition: left var(--t-4) var(--ease), width var(--t-4) var(--ease); }
+.hbar-ci::before, .hbar-ci::after { content: ""; position: absolute; top: -5px; height: 9px; border-left: 1.5px solid var(--ink); }
+.hbar-ci::before { left: 0; }
+.hbar-ci::after { right: 0; }
+.hbar-value { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink); text-align: right; padding-right: var(--sp-2); font-variant-numeric: tabular-nums; }
+.tabs { display: flex; flex-wrap: wrap; gap: var(--sp-1); padding: 3px; border-radius: var(--r-5); background: var(--surface-2); width: fit-content; max-width: 100%; }
+.tab { border: 0; background: transparent; border-radius: var(--r-5); padding: var(--sp-1) var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); transition: background-color var(--t-2) var(--ease), color var(--t-2) var(--ease); }
+.tab:hover { color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px var(--shadow); font-weight: 500; }
+
+/* vertical bars (rating distribution) */
+.vbars { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); align-items: end; height: 144px; border-bottom: 1px solid var(--axis); }
+.vbar { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+.vbar i { display: block; width: 61.8%; height: calc(var(--v) * 100%); background: var(--s1); border-radius: 4px 4px 0 0; }
+.vbar b { font: 500 var(--fs-xs)/1 var(--font-mono); margin-bottom: var(--sp-1); font-variant-numeric: tabular-nums; }
+.vbar-labels { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); text-align: center; font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--sp-2); }
+
+/* svg charts */
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; overflow: visible; }
+.chart text { fill: var(--ink-2); font: 400 12px var(--font-text); font-variant-numeric: tabular-nums; }
+.chart .grid line { stroke: var(--grid); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .axis-line { stroke: var(--axis); stroke-width: 1; shape-rendering: crispEdges; }
+.chart .axis-title { fill: var(--ink-2); font-size: 12px; }
+.chart .line { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .marker { stroke: var(--surface); stroke-width: 2; }
+.chart .area { opacity: 0.16; }
+.chart .crosshair { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .ref { stroke: var(--ink-3); stroke-width: 1; stroke-dasharray: 2 4; fill: none; }
+.chart .annot { fill: var(--ink-2); font-size: 12px; }
+.chart .annot-line { stroke: var(--ink-3); stroke-width: 1; }
+.chart .chosen-band { fill: var(--accent-soft); }
+.chart .hit { fill: transparent; }
+.small-multiples { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-4); }
+.small-multiples h4 { font: 500 var(--fs-xs)/1.35 var(--font-text); color: var(--ink); margin-bottom: var(--sp-2); }
+.small-multiples h4 small { display: block; color: var(--ink-2); font-weight: 400; }
+@media (max-width: 719px) { .small-multiples { grid-template-columns: minmax(0, 1fr); } }
+
+/* heatmap */
+.heat-scroll { overflow-x: auto; padding-bottom: var(--sp-2); }
+.heat { display: grid; grid-template-columns: 11rem repeat(18, minmax(26px, 1fr)); gap: 2px; min-width: 640px; font-size: var(--fs-xs); }
+.heat .col-label { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; align-self: end; color: var(--ink-2); padding-block: var(--sp-2); white-space: nowrap; line-height: 1; }
+.heat .row-label { align-self: center; padding-right: var(--sp-2); line-height: 1.25; color: var(--ink); }
+.heat .row-label.is-you::after { content: "you"; margin-left: var(--sp-1); font: 500 10px/1 var(--font-mono); text-transform: uppercase; padding: 2px 4px; border-radius: 3px; background: var(--accent); color: var(--on-accent); vertical-align: 1px; }
+.heat .cell { height: 34px; border-radius: 3px; display: grid; place-items: center; font: 500 10.5px/1 var(--font-mono); color: transparent; transition: outline-color var(--t-1) var(--ease); outline: 2px solid transparent; outline-offset: -2px; }
+.heat .cell:hover { outline-color: var(--ink); }
+.heat .cell.strong { color: var(--poster-ink); }
+.heat-legend { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--ink-2); }
+.heat-legend .ramp { width: 144px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, var(--div-neg), var(--div-mid), var(--div-pos)); }
+
+/* personas */
+.persona-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-3); margin-bottom: var(--sp-5); }
+@media (max-width: 1099px) { .persona-grid { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); } }
+.p-card { position: relative; display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-4); background: var(--surface); border: 1px solid var(--line); transition: border-color var(--t-3) var(--ease), box-shadow var(--t-3) var(--ease); }
+.p-card.is-you { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent), 0 13px 34px -21px var(--shadow); }
+.p-card .you-tag { position: absolute; top: calc(-1 * var(--sp-3)); left: var(--sp-4); font: 500 var(--fs-xs)/1 var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; padding: var(--sp-1) var(--sp-2); border-radius: var(--r-1); background: var(--accent); color: var(--on-accent); }
+.p-card h3 { font: 800 var(--fs-2)/0.98 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+.p-share { display: flex; align-items: baseline; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--ink-2); }
+.p-share b { font: 500 var(--fs-1)/1 var(--font-mono); color: var(--ink); }
+.p-bar { height: 3px; border-radius: 2px; background: var(--line); }
+.p-bar i { display: block; height: 100%; width: calc(var(--v) * 100%); background: var(--s1); border-radius: 2px; }
+.p-card dl { display: grid; gap: var(--sp-2); font-size: var(--fs-xs); }
+.p-card dt { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-2); font-size: 0.7rem; }
+.p-card dd { line-height: 1.45; }
+.lift-tags { display: flex; flex-wrap: wrap; gap: var(--sp-1); }
+.lift-tags span { padding: 1px var(--sp-2); border-radius: var(--r-1); background: var(--surface-2); font-variant-numeric: tabular-nums; }
+.two-figs { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-4); margin-top: var(--sp-4); align-items: start; }
+@media (max-width: 899px) { .two-figs { grid-template-columns: minmax(0, 1fr); } }
+.facts { display: grid; gap: var(--sp-3); }
+.fact { padding: var(--sp-4); border-radius: var(--r-4); border: 1px solid var(--line); background: var(--surface); }
+.fact h4 { font: 600 var(--fs-0)/1.35 var(--font-text); margin-bottom: var(--sp-2); }
+.fact p { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6; }
+.fact b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* movie map */
+.map-layout { display: grid; grid-template-columns: minmax(0, 1.618fr) minmax(0, 1fr); gap: var(--sp-4); align-items: start; }
+@media (max-width: 899px) { .map-layout { grid-template-columns: minmax(0, 1fr); } }
+.map-canvas-wrap { position: relative; }
+#map-canvas { display: block; width: 100%; aspect-ratio: 1.618 / 1; max-width: 100%; border-radius: var(--r-3); background: var(--bg); touch-action: manipulation; cursor: crosshair; }
+.cluster-list { display: grid; gap: 2px; max-height: 500px; overflow-y: auto; }
+.cluster-btn { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; width: 100%; text-align: left; border: 0; background: transparent; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-3); font-size: var(--fs-xs); line-height: 1.35; color: var(--ink); transition: background-color var(--t-1) var(--ease); }
+.cluster-btn:hover { background: var(--surface-2); }
+.cluster-btn i { width: 10px; height: 10px; border-radius: 50%; background: var(--dot); transition: background-color var(--t-2) var(--ease), transform var(--t-2) var(--ease); }
+.cluster-btn[aria-pressed="true"] { background: color-mix(in oklab, var(--s1) 12%, transparent); }
+.cluster-btn[aria-pressed="true"] i { background: var(--s1); transform: scale(1.3); }
+.cluster-btn small { display: block; color: var(--ink-2); }
+.cluster-btn .n { font-family: var(--font-mono); color: var(--ink-2); }
+
+/* tooltip */
+.tip {
+  position: fixed; z-index: 30; pointer-events: none; max-width: 17rem; padding: var(--sp-2) var(--sp-3);
+  border-radius: var(--r-3); background: var(--ink); color: var(--bg); font-size: var(--fs-xs); line-height: 1.45;
+  box-shadow: 0 8px 21px -8px var(--shadow); transform: translate(-50%, calc(-100% - 13px)); opacity: 0; transition: opacity var(--t-1) var(--ease);
+}
+.tip.on { opacity: 1; }
+.tip b { font-weight: 600; }
+.tip .tip-row { display: flex; justify-content: space-between; gap: var(--sp-3); font-variant-numeric: tabular-nums; }
+.tip .tip-key { display: inline-flex; align-items: center; gap: 6px; }
+.tip .tip-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1.5px var(--bg); }
+.tip small { color: color-mix(in oklab, var(--bg) 70%, var(--ink)); }
+
+/* method & design */
+.steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-3); counter-reset: step; }
+.step { padding: var(--sp-4); border-top: 2px solid var(--ink); background: var(--surface); border-radius: 0 0 var(--r-3) var(--r-3); }
+.step h3 { display: flex; gap: var(--sp-2); align-items: baseline; font: 600 var(--fs-0)/1.3 var(--font-text); margin-bottom: var(--sp-2); }
+.step h3::before { counter-increment: step; content: counter(step); font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--accent-ink); }
+.step p { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6; }
+.step b { color: var(--ink); font-weight: 600; }
+.design-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); gap: var(--sp-5); align-items: start; }
+@media (max-width: 899px) { .design-grid { grid-template-columns: minmax(0, 1fr); } }
+.golden-diagram { position: relative; width: 100%; max-width: 21rem; aspect-ratio: 1 / 1.618; color: var(--accent-ink); }
+.golden-diagram svg { width: 100%; height: 100%; display: block; }
+.golden-diagram .label { position: absolute; font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
+.rules { display: grid; gap: var(--sp-3); }
+.rule { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-4); padding-block: var(--sp-3); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); line-height: 1.6; color: var(--ink-2); }
+.rule dt { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
+.specimen { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-4); font-family: var(--font-display); font-weight: 800; line-height: 1; }
+.phi-char { font-family: var(--font-text); font-weight: 600; text-transform: none; font-size: 0.9em; }
+.specimen span { display: inline-flex; flex-direction: column; gap: var(--sp-1); }
+.specimen small { font: 400 10.5px/1 var(--font-mono); color: var(--ink-2); text-transform: none; }
+.phi-toggle-big { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-5); border: 1px solid var(--accent); background: transparent; color: var(--ink); font-size: var(--fs-xs); font-weight: 500; }
+.phi-toggle-big[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
+
+/* golden-grid overlay */
+.phi-on .phi-col { outline: 1px dashed var(--accent); outline-offset: 5px; position: relative; }
+.phi-on .phi-col::after {
+  content: attr(data-phi); position: absolute; top: -14px; right: 10px; z-index: 2;
+  font: 600 11px/1 var(--font-mono); padding: 3px 6px; border-radius: 3px; background: var(--accent); color: var(--on-accent);
+}
+.phi-on .poster .spiral { opacity: 0.5; }
+
+footer { border-top: 1px solid var(--line); padding-block: var(--sp-6) var(--sp-7); font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.7; }
+footer .split { gap: var(--sp-5); }
+footer p + p { margin-top: var(--sp-3); }
+
+/* similar-movies sheet */
+dialog.sheet {
+  margin: 0 0 0 auto; padding: 0; border: 0; height: 100%; max-height: 100%; width: min(29.5rem, 100%); max-width: 100%;
+  background: var(--surface); color: var(--ink); box-shadow: -21px 0 55px -21px var(--shadow);
+}
+dialog.sheet[open] { animation: sheet-in var(--t-3) var(--ease); }
+dialog.sheet.closing { animation: sheet-out var(--t-2) var(--ease-io) forwards; }
+dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
+@keyframes sheet-in { from { transform: translateX(38.2%); opacity: 0.382; } }
+@keyframes sheet-out { to { transform: translateX(38.2%); opacity: 0; } }
+.sheet-inner { display: flex; flex-direction: column; height: 100%; padding: calc(var(--sp-4) + env(safe-area-inset-top, 0px)) max(var(--sp-4), env(safe-area-inset-right, 0px)) calc(var(--sp-4) + env(safe-area-inset-bottom, 0px)) var(--sp-4); }
+.sheet-head { display: grid; grid-template-columns: 55px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: start; padding-bottom: var(--sp-4); border-bottom: 1px solid var(--line); }
+.sheet-head .poster { width: 55px; border-radius: var(--r-2); }
+.sheet-head h2 { font: 800 var(--fs-2)/0.98 var(--font-display); text-transform: uppercase; overflow-wrap: anywhere; margin-top: 3px; }
+.sheet-head p { font-size: var(--fs-xs); color: var(--ink-2); margin-top: var(--sp-1); }
+.sheet-list { flex: 1; overflow-y: auto; padding-top: var(--sp-3); }
+.sheet-list .row { grid-template-columns: 34px minmax(0, 1fr) auto; }
+.sim-value { font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
+.sheet-foot { padding-top: var(--sp-3); border-top: 1px solid var(--line); font-size: var(--fs-xs); color: var(--ink-2); }
+@media (max-width: 639px) {
+  dialog.sheet { margin: auto 0 0; width: 100%; height: auto; max-height: 89%; border-radius: var(--r-4) var(--r-4) 0 0; }
+  @keyframes sheet-in { from { transform: translateY(38.2%); opacity: 0.382; } }
+  @keyframes sheet-out { to { transform: translateY(38.2%); opacity: 0; } }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  :root { transition: none; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; }
+}
+@media (forced-colors: active) {
+  .hbar-bar, .vbar i, .meter span, .p-bar i { background: CanvasText; }
+}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="phi" viewBox="0 0 100 161.803" preserveAspectRatio="none">
+      <path id="phi-grid" fill="none" stroke="currentColor" stroke-width="1" vector-effect="non-scaling-stroke" opacity="0.6" d=""></path>
+      <path id="phi-curve" fill="none" stroke="currentColor" stroke-width="1.5" vector-effect="non-scaling-stroke" d=""></path>
+    </symbol>
+    <symbol id="i-plus" viewBox="0 0 16 16"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 16 16"><path d="M4 4l8 8M12 4l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-sim" viewBox="0 0 16 16"><circle cx="5.5" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="10.5" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="movierec, back to top"><span class="brand-phi" aria-hidden="true">φ</span>movierec</a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#recommend">Recommend</a>
+      <a href="#personas">Personas</a>
+      <a href="#map">Movie map</a>
+      <a href="#models">Models</a>
+      <a href="#data">Data</a>
+      <a href="#method">Method</a>
+      <a href="#design">Design</a>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="phi-btn" type="button" aria-pressed="false" aria-label="Show the golden grid" title="Show the golden grid"><span class="phi-glyph" aria-hidden="true">φ</span></button>
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" title="Switch theme">
+        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
+          <g class="sun" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>
+          <g class="moon"><path d="M19.5 14.6A8 8 0 0 1 9.4 4.5a8 8 0 1 0 10.1 10.1z" fill="currentColor"/></g>
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap split rev phi-split">
+      <div class="phi-col" data-phi="φ">
+        <p class="eyebrow">MovieLens 1M · EASE recommender · K-Means personas</p>
+        <h1 class="display" id="hero-title">What should you <em>watch</em> next?</h1>
+        <p class="lead">Pick a few movies you love. A model trained on a million real ratings suggests ten more, says which of your picks led to each one, and shows which of five taste personas you resemble.</p>
+      </div>
+      <div class="phi-col" data-phi="1">
+        <dl class="specs" aria-label="Technical specifications">
+          <dt class="spec-title eyebrow">Technical specs</dt>
+          <dt>Ratings</dt><dd id="spec-ratings">1,000,209</dd>
+          <dt>Viewers</dt><dd id="spec-users">6,040</dd>
+          <dt>Movies</dt><dd id="spec-movies">3,706 rated</dd>
+          <dt>Collected</dt><dd>Apr 2000 to Feb 2003</dd>
+          <dt>Model</dt><dd id="spec-model">EASE, λ = 10,000</dd>
+          <dt>Test NDCG@10</dt><dd id="spec-ndcg">0.123</dd>
+          <dt>Aspect ratio</dt><dd>1.618 : 1</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="tool" id="recommend" aria-label="Recommender" style="scroll-margin-top:55px">
+    <div class="wrap split phi-split">
+      <div class="panel phi-col" data-phi="1">
+        <div class="panel-head">
+          <h2>Your picks <span class="count-badge" id="pick-count"></span></h2>
+          <button class="text-btn" id="clear-picks" type="button">Clear</button>
+        </div>
+        <div class="picks" id="picks" aria-live="polite"></div>
+        <p class="example-note" id="example-note" hidden>These are example picks. Search to add your own, or start from a sample taste.</p>
+        <div class="presets" id="presets" aria-label="Sample tastes"></div>
+        <hr class="divider">
+        <div class="search" role="search">
+          <label class="sr-only" for="q">Search movies</label>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12.6 12.6l4.4 4.4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Title, year or genre: matrix, 1994, noir" aria-describedby="result-meta" aria-controls="results">
+        </div>
+        <div class="result-meta" id="result-meta" aria-live="polite"><span id="result-label">Loading 3,883 movies…</span><span class="num" id="result-hint"></span></div>
+        <ul class="results" id="results" aria-label="Movies"></ul>
+      </div>
+
+      <div class="phi-col" data-phi="φ">
+        <div class="persona-strip" id="persona-strip" aria-live="polite">
+          <div>
+            <p class="eyebrow">Your taste persona</p>
+            <p class="persona-name" id="persona-name">…</p>
+            <p class="persona-why" id="persona-why">Pick a movie to see which persona you resemble.</p>
+          </div>
+          <div>
+            <p class="eyebrow" style="margin-bottom:var(--sp-2)">Distance to each persona's centre</p>
+            <div id="persona-dist"></div>
+          </div>
+        </div>
+        <div class="recs" id="recs">
+          <div class="recs-head">
+            <h2 id="recs-title">Recommended for you</h2>
+            <p class="recs-sub" id="recs-sub">Loading the model…</p>
+          </div>
+          <ol class="rec-grid" id="rec-grid" aria-labelledby="recs-title"></ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="personas" aria-labelledby="personas-title">
+    <div class="wrap">
+      <div class="section-head split phi-split">
+        <div class="phi-col" data-phi="1">
+          <p class="eyebrow">User clustering</p>
+          <h2 class="display" id="personas-title">Five taste personas</h2>
+        </div>
+        <div class="phi-col" data-phi="φ">
+          <p class="lead">Every viewer is described by what they choose to watch: how much more or less than average they rate each of 18 genres, the average age of their movies, and their share of pre-1970 films. K-Means groups those 20 features after scaling and PCA to 8 components, which keep <strong id="pca-var">75%</strong> of the variance.</p>
+        </div>
+      </div>
+      <div class="persona-grid" id="persona-grid"></div>
+
+      <figure class="fig">
+        <div class="fig-head">
+          <div>
+            <figcaption class="fig-title">Genre lift by persona</figcaption>
+            <p class="fig-sub">Share of a persona's ratings in each genre compared with the average viewer. ×2 means twice as often; ×0.5 means half as often.</p>
+          </div>
+          <button class="text-btn table-btn" type="button" data-table="heat-table" aria-expanded="false">Show table</button>
+        </div>
+        <div class="heat-scroll"><div class="heat" id="heat" role="img" aria-label="Heatmap of genre lift for each persona"></div></div>
+        <div class="heat-legend" aria-hidden="true"><span>×0.33</span><span class="ramp"></span><span>×3</span><span>· grey = same as the average viewer</span></div>
+        <div class="table-wrap" id="heat-table" hidden></div>
+      </figure>
+
+      <div class="two-figs">
+        <figure class="fig">
+          <div class="fig-head">
+            <div>
+              <figcaption class="fig-title">Choosing k</figcaption>
+              <p class="fig-sub" id="k-sub">No criterion has a sharp optimum, so k comes from the average rank across silhouette, Calinski–Harabasz, Davies–Bouldin and bootstrap stability.</p>
+            </div>
+            <button class="text-btn table-btn" type="button" data-table="k-table" aria-expanded="false">Show table</button>
+          </div>
+          <div class="small-multiples" id="k-charts"></div>
+          <div class="table-wrap" id="k-table" hidden></div>
+        </figure>
+        <div class="facts" id="persona-facts"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="map" aria-labelledby="map-title">
+    <div class="wrap">
+      <div class="section-head split phi-split">
+        <div class="phi-col" data-phi="1">
+          <p class="eyebrow">Movie clustering</p>
+          <h2 class="display" id="map-title">A map of <span id="map-count">2,514</span> movies</h2>
+        </div>
+        <div class="phi-col" data-phi="φ">
+          <p class="lead">Two movies sit close together when the same people rate them above their own average. Positions come from a 32-factor SVD of mean-centred ratings flattened to 2-D with t-SNE, and the 12 groups come from K-Means on the same factors.</p>
+        </div>
+      </div>
+      <div class="map-layout phi-split">
+        <figure class="fig phi-col" data-phi="φ">
+          <div class="fig-head">
+            <div class="legend" id="map-legend">
+              <span><i class="dot" style="--k:var(--dot)"></i>Movie</span>
+              <span><i class="dot" style="--k:var(--s1)"></i>Selected group</span>
+              <span><i class="ring" style="--k:var(--s2)"></i>Your picks</span>
+              <span><i class="ring" style="--k:var(--s3)"></i>Recommended for you</span>
+            </div>
+          </div>
+          <div class="map-canvas-wrap"><canvas id="map-canvas" role="img" aria-label="Scatter map of movies grouped by who rates them"></canvas></div>
+          <p class="fig-note" id="map-note">Hover or tap a dot to see the movie.</p>
+        </figure>
+        <div class="phi-col" data-phi="1">
+          <p class="eyebrow" style="margin-bottom:var(--sp-3)">12 groups · tap to highlight</p>
+          <div class="cluster-list" id="cluster-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="models" aria-labelledby="models-title">
+    <div class="wrap">
+      <div class="section-head split phi-split">
+        <div class="phi-col" data-phi="1">
+          <p class="eyebrow">Evaluation</p>
+          <h2 class="display" id="models-title">Which algorithm recommends best?</h2>
+        </div>
+        <div class="phi-col" data-phi="φ">
+          <p class="lead">Eleven models, one protocol. For every viewer the last 20% of their ratings are hidden, each model ranks the whole catalogue of 3,883 movies, and a hidden 4- or 5-star rating counts as a hit. Hyperparameters were tuned on a separate validation split carved from the training data.</p>
+        </div>
+      </div>
+      <div class="split rev phi-split">
+        <figure class="fig phi-col" data-phi="φ">
+          <div class="fig-head">
+            <div>
+              <figcaption class="fig-title" id="lb-title">Top-10 ranking quality on the test split</figcaption>
+              <p class="fig-sub" id="lb-sub">NDCG@10 with 95% bootstrap intervals over 5,968 viewers. Higher is better.</p>
+            </div>
+            <button class="text-btn table-btn" type="button" data-table="lb-table" aria-expanded="false">Show table</button>
+          </div>
+          <div class="tabs" role="tablist" aria-label="Metric" id="lb-tabs"></div>
+          <div class="hbar" id="leaderboard" style="margin-top:var(--sp-4)"></div>
+          <div class="table-wrap" id="lb-table" hidden></div>
+        </figure>
+        <div class="facts phi-col" data-phi="1" id="model-facts"></div>
+      </div>
+      <div class="split phi-split" style="margin-top:var(--sp-4)">
+        <figure class="fig phi-col" data-phi="1">
+          <div class="fig-head">
+            <div>
+              <figcaption class="fig-title">Rating prediction error</figcaption>
+              <p class="fig-sub">RMSE on the same held-out ratings, in stars. Lower is better.</p>
+            </div>
+            <button class="text-btn table-btn" type="button" data-table="rmse-table" aria-expanded="false">Show table</button>
+          </div>
+          <div class="hbar" id="rmse-chart"></div>
+          <div class="table-wrap" id="rmse-table" hidden></div>
+        </figure>
+        <figure class="fig phi-col" data-phi="φ">
+          <div class="fig-head">
+            <div>
+              <figcaption class="fig-title">New viewers: when does personalisation pay off?</figcaption>
+              <p class="fig-sub">NDCG@10 for 1,070 held-out viewers after their first n ratings.</p>
+            </div>
+            <button class="text-btn table-btn" type="button" data-table="cold-table" aria-expanded="false">Show table</button>
+          </div>
+          <div class="legend" id="cold-legend" style="margin-bottom:var(--sp-3)"></div>
+          <div class="chart" id="cold-chart"></div>
+          <p class="fig-note" id="cold-note"></p>
+          <div class="table-wrap" id="cold-table" hidden></div>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="data" aria-labelledby="data-title">
+    <div class="wrap">
+      <div class="section-head split phi-split">
+        <div class="phi-col" data-phi="1">
+          <p class="eyebrow">Exploratory analysis</p>
+          <h2 class="display" id="data-title">The data</h2>
+        </div>
+        <div class="phi-col" data-phi="φ">
+          <p class="lead" id="data-lead">MovieLens 1M holds 1,000,209 ratings from 1 to 5 stars, made by 6,040 people on 3,706 movies between April 2000 and February 2003. It was collected by GroupLens Research at the University of Minnesota.</p>
+        </div>
+      </div>
+      <div class="split rev phi-split">
+        <figure class="fig phi-col" data-phi="φ">
+          <div class="fig-head">
+            <div>
+              <figcaption class="fig-title" id="tail-title">A few movies get most of the attention</figcaption>
+              <p class="fig-sub">Cumulative share of all ratings, movies ordered from most to least rated.</p>
+            </div>
+            <button class="text-btn table-btn" type="button" data-table="tail-table" aria-expanded="false">Show table</button>
+          </div>
+          <div class="chart" id="tail-chart"></div>
+          <div class="table-wrap" id="tail-table" hidden></div>
+        </figure>
+        <div class="phi-col" data-phi="1" style="display:grid;gap:var(--sp-4)">
+          <figure class="fig">
+            <div class="fig-head">
+              <div>
+                <figcaption class="fig-title">How people rate</figcaption>
+                <p class="fig-sub" id="dist-sub">Share of all ratings by star value.</p>
+              </div>
+            </div>
+            <div class="vbars" id="vbars" role="img" aria-label="Distribution of ratings by stars"></div>
+            <div class="vbar-labels" aria-hidden="true"><span>1★</span><span>2★</span><span>3★</span><span>4★</span><span>5★</span></div>
+          </figure>
+          <div class="facts" id="data-facts"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="method" aria-labelledby="method-title">
+    <div class="wrap">
+      <div class="section-head split phi-split">
+        <div class="phi-col" data-phi="1">
+          <p class="eyebrow">Pipeline</p>
+          <h2 class="display" id="method-title">How it works</h2>
+        </div>
+        <div class="phi-col" data-phi="φ">
+          <p class="lead">One command, <code>python -m movierec report</code>, rebuilds every number on this page from the raw files. Another, <code>python -m movierec export-web</code>, writes the model data this page runs on.</p>
+        </div>
+      </div>
+      <ol class="steps" id="steps">
+        <li class="step"><h3>Data</h3><p>Download MovieLens 1M and verify it against its <b>MD5 and SHA-256</b> checksums. Parse titles, years, genres and demographics.</p></li>
+        <li class="step"><h3>Split</h3><p>For each viewer, the <b>latest 20%</b> of ratings by time form the test set. A validation set is carved from training the same way, for tuning only.</p></li>
+        <li class="step"><h3>Taste features</h3><p><b>20 features</b> per viewer: log-lift for 18 genres (multi-genre movies count fractionally), share of pre-1970 movies and mean release year.</p></li>
+        <li class="step"><h3>Clustering</h3><p>StandardScaler, PCA to 8 components, then <b>K-Means with k = 5</b>. Cross-checked with a Gaussian mixture, Ward linkage and HDBSCAN.</p></li>
+        <li class="step"><h3>Recommenders</h3><p><b>11 models</b>, from popularity and content-based to item-kNN, PureSVD, ALS matrix factorisation and EASE, each tuned on validation.</p></li>
+        <li class="step"><h3>Evaluation</h3><p>Rank the <b>full catalogue</b>, no sampled negatives. NDCG, precision, recall, hit rate, coverage and long-tail share, with bootstrap intervals and paired tests.</p></li>
+        <li class="step"><h3>This page</h3><p id="step-web">Each movie ships with its <b>100 strongest EASE weights</b>. Your browser adds up the rows of your picks, so nothing is sent anywhere.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="design" aria-labelledby="design-title">
+    <div class="wrap">
+      <div class="design-grid phi-split">
+        <div class="phi-col" data-phi="1">
+          <div class="golden-diagram" aria-hidden="true">
+            <svg viewBox="0 0 100 161.803" preserveAspectRatio="none"><use href="#phi"></use></svg>
+          </div>
+        </div>
+        <div class="phi-col" data-phi="φ">
+          <p class="eyebrow" style="color:var(--accent-ink)">Design notes</p>
+          <h2 class="display" id="design-title" style="margin-block:var(--sp-3) var(--sp-4)">Built on <span class="phi-char">φ</span> = 1.618</h2>
+          <p class="lead">The golden ratio sets the proportions of this page, from the column widths to the length of each animation.</p>
+          <dl class="rules" style="margin-top:var(--sp-5)">
+            <div class="rule"><dt>Layout</dt><dd>Every split is 1 : 1.618. Controls take the narrow column, results take the wide one.</dd></div>
+            <div class="rule"><dt>Type</dt><dd>Sizes climb by φ with √φ half-steps: 12.6, 16, 20.4, 25.9, 32.9, 41.9 and 67.8 px. Body text runs at a 1.618 line height and about 62 characters a line.</dd></div>
+            <div class="rule"><dt>Spacing</dt><dd>Gaps and padding use Fibonacci numbers: 5, 8, 13, 21, 34, 55 and 89 px. The search list stops at 610 px.</dd></div>
+            <div class="rule"><dt>Posters</dt><dd>Each poster is a golden rectangle drawn with its spiral. Its colour comes from the movie's most distinctive genre, and its gradient turns at 61.8%.</dd></div>
+            <div class="rule"><dt>Motion</dt><dd>Durations are 100 ms × φⁿ: 162, 262, 424 or 685 ms. The theme change opens from the button as a circle; with reduced motion it switches instantly.</dd></div>
+          </dl>
+          <div class="specimen" aria-label="Type scale specimen">
+            <span style="font-size:67.8px">Aa<small>67.8</small></span>
+            <span style="font-size:41.9px">Aa<small>41.9</small></span>
+            <span style="font-size:25.9px">Aa<small>25.9</small></span>
+            <span style="font-size:16px">Aa<small>16</small></span>
+            <span style="font-size:12.6px">Aa<small>12.6</small></span>
+          </div>
+          <button class="phi-toggle-big" id="phi-btn-2" type="button" aria-pressed="false"><span aria-hidden="true">φ</span> Show the golden grid on this page</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap split">
+    <div>
+      <p><b style="color:var(--ink)">movierec</b> by Shivam Bhardawaj. Python, NumPy, pandas, SciPy and scikit-learn. Code: <a href="https://github.com/Shivam3754/Movie-Recommendation-System" target="_blank" rel="noopener">github.com/Shivam3754/Movie-Recommendation-System</a>.</p>
+    </div>
+    <div>
+      <p>Data: MovieLens 1M by GroupLens Research, University of Minnesota. F. Maxwell Harper and Joseph A. Konstan. 2015. The MovieLens Datasets: History and Context. <i>ACM Transactions on Interactive Intelligent Systems</i> 5(4): 19. <a href="https://doi.org/10.1145/2827872" target="_blank" rel="noopener">doi:10.1145/2827872</a>.</p>
+      <p>Used for non-commercial education. GroupLens does not endorse this project. The page ships movie titles, aggregate counts and model weights only, never individual ratings or viewer records.</p>
+    </div>
+  </div>
+</footer>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-inner">
+    <div class="sheet-head">
+      <div class="poster" id="sheet-poster" aria-hidden="true"><svg class="spiral"><use href="#phi"></use></svg></div>
+      <div>
+        <p class="eyebrow">More like this</p>
+        <h2 id="sheet-title">Movie</h2>
+        <p id="sheet-meta"></p>
+      </div>
+      <button class="icon-btn" id="sheet-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><use href="#i-x"></use></svg></button>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:var(--sp-3);padding-top:var(--sp-3)">
+      <span class="eyebrow">Most similar movies</span>
+      <button class="btn-add" id="sheet-add" type="button" aria-pressed="false"><svg aria-hidden="true"><use href="#i-plus"></use></svg><span>Add to picks</span></button>
+    </div>
+    <ul class="sheet-list" id="sheet-list"></ul>
+    <p class="sheet-foot">Similarity is the cosine between who rated the two movies, shrunk toward zero when few people rated both (shrinkage 50). Only movies with at least 20 ratings are suggested.</p>
+  </div>
+</dialog>
+
+<div class="tip" id="tip" role="tooltip"></div>
+
+<script>
+(() => {
+'use strict';
+
+/* core:start */
+const Core = (() => {
+  const strip = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const norm = (s) => strip(String(s)).replace(/[^a-z0-9]+/g, ' ').trim();
+  const ARTICLE = /^(the|a|an|la|le|les|l|il|el|der|die|das) /;
+
+  function indexMovies(movies) {
+    for (const m of movies) {
+      m.key = norm(m.title);
+      m.keyBare = m.key.replace(ARTICLE, '');
+      m.hay = ' ' + m.key + ' ' + m.year + ' ' + norm(m.genres.join(' ')) + ' ';
+      m.pop = Math.log1p(m.ratings);
+    }
+    return movies;
+  }
+
+  /** Movies whose title, year or genres contain every word of the query, best matches first. */
+  function search(movies, query, limit = 60) {
+    const q = norm(query);
+    if (!q) return { total: 0, items: [] };
+    const tokens = q.split(' ');
+    const first = tokens[0];
+    const hits = [];
+    for (let i = 0; i < movies.length; i++) {
+      const m = movies[i];
+      let ok = true;
+      for (const t of tokens) { if (!m.hay.includes(t)) { ok = false; break; } }
+      if (!ok) continue;
+      let s;
+      if (m.key === q || m.keyBare === q) s = 1000;
+      else if (m.key.startsWith(q) || m.keyBare.startsWith(q)) s = 600;
+      else if ((' ' + m.key).includes(' ' + first)) s = 300;
+      else if (m.key.includes(first)) s = 150;
+      else s = 0;
+      hits.push([s + m.pop * 12, i]);
+    }
+    hits.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+    return { total: hits.length, items: hits.slice(0, limit).map((h) => h[1]) };
+  }
+
+  /** Sum the sparse EASE rows of the liked movies; ties go to the lower index (like NumPy). */
+  function recommend(liked, neighbors, popularOrder, k = 10) {
+    const n = neighbors.length;
+    const scores = new Float64Array(n);
+    const likedSet = new Set(liked);
+    for (const i of liked) {
+      const to = neighbors[i].ease_to, w = neighbors[i].ease_w;
+      for (let t = 0; t < to.length; t++) scores[to[t]] += w[t];
+    }
+    const candidates = [];
+    for (let j = 0; j < n; j++) if (scores[j] > 0 && !likedSet.has(j)) candidates.push(j);
+    candidates.sort((a, b) => scores[b] - scores[a] || a - b);
+    const top = candidates.slice(0, k);
+    const personalised = top.length;
+    if (top.length < k) {
+      const taken = new Set([...top, ...liked]);
+      for (const j of popularOrder) { if (top.length >= k) break; if (!taken.has(j)) { top.push(j); taken.add(j); } }
+    }
+    return top.map((j, rank) => {
+      let because = -1, best = 0;
+      for (const i of liked) {
+        const pos = neighbors[i].ease_to.indexOf(j);
+        if (pos >= 0 && neighbors[i].ease_w[pos] > best) { best = neighbors[i].ease_w[pos]; because = i; }
+      }
+      return { index: j, score: scores[j], because, popular: rank >= personalised };
+    });
+  }
+
+  /** Taste features -> StandardScaler -> PCA -> nearest K-Means centre (mirrors movierec.webexport). */
+  function persona(liked, movies, model, genres) {
+    if (!liked.length) return null;
+    const share = new Array(genres.length).fill(0);
+    let old = 0, years = 0;
+    for (const i of liked) {
+      const m = movies[i];
+      const f = 1 / m.genres.length;
+      for (const g of m.genres) { const gi = genres.indexOf(g); if (gi >= 0) share[gi] += f; }
+      if (m.year < 1970) old += 1;
+      years += m.year;
+    }
+    const n = liked.length, s = model.smoothing;
+    const features = share.map((v, g) => Math.log((v / n + s) / (model.overall_share[g] + s)));
+    features.push(old / n, years / n);
+    const scaled = features.map((v, f) => (v - model.scaler_mean[f]) / model.scaler_scale[f]);
+    const z = model.pca_components.map((row) => row.reduce((acc, c, f) => acc + c * (scaled[f] - model.pca_mean[f]), 0));
+    const d2 = model.centers.map((c) => c.reduce((acc, v, t) => acc + (v - z[t]) ** 2, 0));
+    let label = 0;
+    for (let c = 1; c < d2.length; c++) if (d2[c] < d2[label]) label = c;
+    const lifts = share.map((v, g) => ({ genre: genres[g], share: v / n, lift: (v / n + s) / (model.overall_share[g] + s) }));
+    return { label, distances: d2.map(Math.sqrt), lifts };
+  }
+
+  return { norm, indexMovies, search, recommend, persona };
+})();
+/* core:end */
+
+const PHI = (1 + Math.sqrt(5)) / 2;
+const $ = (sel, root = document) => root.querySelector(sel);
+const root = document.documentElement;
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)');
+const darkQuery = matchMedia('(prefers-color-scheme: dark)');
+const nf = new Intl.NumberFormat('en-US');
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const pct = (v, d = 1) => (v * 100).toFixed(d) + '%';
+const store = {
+  get(key, fallback) { try { const v = localStorage.getItem(key); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; } },
+  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* storage is optional */ } },
+};
+const cssVar = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+
+const SHORT = {
+  'EASE (linear autoencoder)': 'EASE',
+  'PureSVD (truncated SVD)': 'PureSVD',
+  'Item-kNN (cosine)': 'Item-kNN',
+  'Taste clusters (K-Means)': 'Taste clusters (K-Means)',
+  'Most popular': 'Most popular',
+  'Top rated (Bayesian average)': 'Top rated (Bayesian avg.)',
+  'Content-based (genres + decade)': 'Content-based',
+  'Biased MF (ALS), tuned for RMSE': 'Biased MF (tuned for RMSE)',
+  'Biased MF (ALS)': 'Biased MF (ALS)',
+  'Item-kNN (baseline-adjusted)': 'Item-kNN (baseline-adjusted)',
+  'Baseline (user + movie bias)': 'User + movie bias',
+  'Global mean': 'Global mean',
+};
+const shortName = (m) => SHORT[m] || m;
+
+/* ------------------------------------------------------------------ golden spiral */
+(function drawSpiral() {
+  let x = 0, y = 0, w = 100, h = 100 * PHI;
+  let curve = 'M0 0', grid = `M0 0H100V${h.toFixed(3)}H0Z`;
+  for (let k = 0; k < 11; k++) {
+    const side = k % 4;
+    if (side === 0) { const s = w; curve += `A${s} ${s} 0 0 1 ${x + s} ${y + s}`; grid += `M${x} ${y + s}H${x + w}`; y += s; h -= s; }
+    else if (side === 1) { const s = h; curve += `A${s} ${s} 0 0 1 ${x + w - s} ${y + s}`; grid += `M${x + w - s} ${y}V${y + h}`; w -= s; }
+    else if (side === 2) { const s = w; curve += `A${s} ${s} 0 0 1 ${x} ${y + h - s}`; grid += `M${x} ${y + h - s}H${x + w}`; h -= s; }
+    else { const s = h; curve += `A${s} ${s} 0 0 1 ${x + s} ${y}`; grid += `M${x + s} ${y}V${y + h}`; x += s; w -= s; }
+  }
+  const round = (d) => d.replace(/-?\d+\.\d+/g, (v) => (+v).toFixed(2));
+  document.getElementById('phi-curve').setAttribute('d', round(curve));
+  document.getElementById('phi-grid').setAttribute('d', round(grid));
+})();
+
+/* ------------------------------------------------------------------ theme */
+const themeBtn = $('#theme-btn');
+const isDark = () => (root.dataset.theme ? root.dataset.theme === 'dark' : darkQuery.matches);
+function syncThemeButton() {
+  const dark = isDark();
+  root.classList.toggle('is-dark', dark);
+  themeBtn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+}
+const themeListeners = [];
+function themeChanged() { syncThemeButton(); themeListeners.forEach((fn) => fn()); }
+themeBtn.addEventListener('click', (event) => {
+  const next = isDark() ? 'light' : 'dark';
+  const rect = themeBtn.getBoundingClientRect();
+  const x = event.clientX || rect.left + rect.width / 2;
+  const y = event.clientY || rect.top + rect.height / 2;
+  const apply = () => { root.dataset.theme = next; themeChanged(); };
+  if (!document.startViewTransition || motionQuery.matches) { apply(); return; }
+  root.classList.add('theme-vt');
+  const transition = document.startViewTransition(apply);
+  transition.ready.then(() => {
+    const radius = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    root.animate(
+      { clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${radius}px at ${x}px ${y}px)`] },
+      { duration: 685, easing: 'cubic-bezier(0.146, 0.618, 0.236, 1)', pseudoElement: '::view-transition-new(root)' }
+    );
+  }).catch(() => {});
+  transition.finished.finally(() => root.classList.remove('theme-vt'));
+});
+darkQuery.addEventListener('change', themeChanged);
+new MutationObserver(themeChanged).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+syncThemeButton();
+
+/* ------------------------------------------------------------------ golden grid */
+const phiButtons = [$('#phi-btn'), $('#phi-btn-2')];
+function setPhi(on) {
+  root.classList.toggle('phi-on', on);
+  phiButtons.forEach((b) => b.setAttribute('aria-pressed', String(on)));
+  $('#phi-btn').setAttribute('aria-label', on ? 'Hide the golden grid' : 'Show the golden grid');
+  $('#phi-btn-2').lastChild.textContent = on ? ' Hide the golden grid' : ' Show the golden grid on this page';
+}
+phiButtons.forEach((b) => b.addEventListener('click', () => setPhi(!root.classList.contains('phi-on'))));
+
+/* ------------------------------------------------------------------ tooltip */
+const tip = $('#tip');
+function showTip(html, x, y) {
+  tip.innerHTML = html;
+  tip.classList.add('on');
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  const left = Math.min(Math.max(x, w / 2 + 8), innerWidth - w / 2 - 8);
+  const top = y - h - 13 < 8 ? y + h + 34 : y;
+  tip.style.left = left + 'px';
+  tip.style.top = top + 'px';
+}
+function hideTip() { tip.classList.remove('on'); }
+addEventListener('scroll', hideTip, { passive: true });
+
+/* ------------------------------------------------------------------ table toggles */
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('.table-btn');
+  if (!btn) return;
+  const panel = document.getElementById(btn.dataset.table);
+  const open = panel.hidden;
+  panel.hidden = !open;
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Hide table' : 'Show table';
+});
+function renderTable(id, head, rows) {
+  const html = '<table class="data"><thead><tr>' + head.map((h) => `<th scope="col">${esc(h)}</th>`).join('') + '</tr></thead><tbody>' +
+    rows.map((r) => '<tr>' + r.map((c, i) => (i === 0 ? `<th scope="row" style="font-family:inherit;text-transform:none;letter-spacing:0;color:var(--ink);font-weight:400">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('') + '</tr>').join('') + '</tbody></table>';
+  document.getElementById(id).innerHTML = html;
+}
+
+/* ------------------------------------------------------------------ posters */
+const GENRE_HUE = { Action: 28, Adventure: 62, Animation: 205, "Children's": 145, Comedy: 92, Crime: 262, Documentary: 178, Drama: 330, Fantasy: 300, 'Film-Noir': 250, Horror: 14, Musical: 352, Mystery: 284, Romance: 6, 'Sci-Fi': 228, Thriller: 240, War: 122, Western: 50 };
+const POSTER_PRIORITY = ['Animation', 'Sci-Fi', 'Horror', 'Film-Noir', 'Western', 'Musical', 'Documentary', 'Fantasy', 'Mystery', 'Crime', 'Romance', 'War', "Children's", 'Thriller', 'Adventure', 'Action', 'Comedy', 'Drama'];
+function posterGenre(m) {
+  return POSTER_PRIORITY.find((g) => m.genres.includes(g)) || m.genres[0];
+}
+function titleHash(s) { let h = 2166136261; for (let k = 0; k < s.length; k++) { h ^= s.charCodeAt(k); h = Math.imul(h, 16777619); } return h >>> 0; }
+function posterVars(m) {
+  const g = posterGenre(m);
+  const chroma = g === 'Film-Noir' ? 0.014 : g === 'Documentary' ? 0.07 : 0.115;
+  const h = titleHash(m.title + m.year);
+  const hue = (GENRE_HUE[g] ?? 250) + ((h % 21) - 10);
+  const light = (((h >>> 8) % 9) - 4) / 100;
+  return `--h:${hue};--c:${chroma};--j:${light}`;
+}
+function posterTitleSize(title) {
+  const n = title.length;
+  return n <= 9 ? 'var(--fs-3)' : n <= 16 ? 'var(--fs-2)' : n <= 30 ? 'var(--fs-1)' : 'var(--fs-0)';
+}
+const spiralSvg = '<svg class="spiral" viewBox="0 0 100 161.803" preserveAspectRatio="none" aria-hidden="true"><use href="#phi"></use></svg>';
+
+/* ------------------------------------------------------------------ state */
+const state = { movies: [], info: null, neighbors: null, picks: [], example: false, query: '', persona: null, recs: [], cluster: null, clusterAuto: true };
+const PICKS_KEY = 'movierec.picks.v1';
+let byId = new Map();
+
+function movieLine(m) {
+  const genres = m.genres.slice(0, 3).join(', ');
+  return `${m.year} · ${genres}`;
+}
+function ratingLine(m) {
+  return m.ratings ? `★${m.mean.toFixed(2)} · ${nf.format(m.ratings)} ratings` : 'not rated yet';
+}
+function isPicked(i) { return state.picks.includes(i); }
+
+function togglePick(i, { from } = {}) {
+  const scope = from ? from.closest('#rec-grid, #results, #sheet-list') : null;
+  if (isPicked(i)) state.picks = state.picks.filter((p) => p !== i);
+  else state.picks = [...state.picks, i];
+  state.example = false;
+  persistPicks();
+  update();
+  if (from && !document.contains(from) && scope) {
+    const again = scope.querySelector(`[data-add="${i}"]`) || scope.querySelector('.btn-add');
+    if (again) again.focus();
+  }
+}
+function setPicks(list, example = false) {
+  state.picks = [...new Set(list)];
+  state.example = example;
+  persistPicks();
+  update();
+}
+function persistPicks() {
+  if (!state.example) store.set(PICKS_KEY, state.picks.map((i) => state.movies[i].id));
+}
+
+/* ------------------------------------------------------------------ picks & presets */
+const picksEl = $('#picks');
+function renderPicks() {
+  $('#pick-count').textContent = state.picks.length ? `${state.picks.length}` : '';
+  $('#example-note').hidden = !state.example;
+  $('#clear-picks').hidden = !state.picks.length;
+  if (!state.picks.length) {
+    picksEl.innerHTML = '<p class="empty-picks">No picks yet. Search for a movie you love and press Add.</p>';
+  } else {
+    picksEl.innerHTML = state.picks.map((i) => {
+      const m = state.movies[i];
+      return `<button class="chip" type="button" data-remove="${i}" aria-label="Remove ${esc(m.title)} (${m.year})"><span>${esc(m.title)}</span><svg aria-hidden="true"><use href="#i-x"></use></svg></button>`;
+    }).join('');
+  }
+  const presetIndex = state.info.presets.findIndex((p) => p.movies.length === state.picks.length && p.movies.every((i) => state.picks.includes(i)));
+  document.querySelectorAll('.preset').forEach((b, k) => b.setAttribute('aria-pressed', String(k === presetIndex)));
+}
+picksEl.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-remove]');
+  if (btn) togglePick(+btn.dataset.remove);
+});
+$('#clear-picks').addEventListener('click', () => setPicks([]));
+function renderPresets() {
+  $('#presets').innerHTML = '<span class="eyebrow" style="align-self:center;margin-right:var(--sp-1)">Try</span>' +
+    state.info.presets.map((p, k) => `<button class="preset" type="button" data-preset="${k}" aria-pressed="false">${esc(p.name)}</button>`).join('');
+  $('#presets').addEventListener('click', (event) => {
+    const btn = event.target.closest('[data-preset]');
+    if (btn) setPicks(state.info.presets[+btn.dataset.preset].movies);
+  });
+}
+
+/* ------------------------------------------------------------------ search list */
+const qInput = $('#q');
+const resultsEl = $('#results');
+function highlight(title, query) {
+  const raw = query.trim();
+  if (!raw) return esc(title);
+  const at = title.toLowerCase().indexOf(raw.toLowerCase());
+  if (at < 0) return esc(title);
+  return esc(title.slice(0, at)) + '<mark>' + esc(title.slice(at, at + raw.length)) + '</mark>' + esc(title.slice(at + raw.length));
+}
+function rowHtml(i, query = '', extra = '') {
+  const m = state.movies[i];
+  const picked = isPicked(i);
+  return `<li class="row${picked ? ' is-picked' : ''}" data-i="${i}">
+    <div class="poster thumb" style="${posterVars(m)}" aria-hidden="true">${spiralSvg}</div>
+    <div><div class="row-title">${highlight(m.title, query)}</div><div class="row-sub">${esc(movieLine(m))}<br>${esc(ratingLine(m))}${extra}</div></div>
+    <div class="row-actions">
+      <button class="btn-add" type="button" data-add="${i}" aria-pressed="${picked}" aria-label="${picked ? 'Remove' : 'Add'} ${esc(m.title)} (${m.year}) ${picked ? 'from' : 'to'} your picks"><svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'Added' : 'Add'}</span></button>
+      <button class="btn-sim" type="button" data-sim="${i}" aria-label="Movies similar to ${esc(m.title)}" title="More like this"><svg aria-hidden="true"><use href="#i-sim"></use></svg></button>
+    </div>
+  </li>`;
+}
+function renderResults() {
+  const query = state.query;
+  let items, label, hint = '';
+  if (!Core.norm(query)) {
+    items = state.info.meta.popular_order.slice(0, 60);
+    label = 'Most-rated movies';
+    hint = `${nf.format(state.movies.length)} in the catalogue`;
+  } else {
+    const found = Core.search(state.movies, query, 60);
+    items = found.items;
+    label = found.total ? `${nf.format(found.total)} ${found.total === 1 ? 'movie matches' : 'movies match'} “${query.trim()}”` : `No movie matches “${query.trim()}”`;
+    if (found.total > items.length) hint = `showing the top ${items.length}`;
+  }
+  $('#result-label').textContent = label;
+  $('#result-hint').textContent = hint;
+  resultsEl.innerHTML = items.length
+    ? items.map((i) => rowHtml(i, query)).join('')
+    : '<li class="no-results">Try part of a title, such as “godfather”, a year such as 1994, or a genre such as noir.</li>';
+}
+let searchTimer = 0;
+qInput.addEventListener('input', () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => { state.query = qInput.value; renderResults(); resultsEl.scrollTop = 0; }, 60);
+});
+qInput.addEventListener('keydown', (event) => {
+  if (event.key === 'ArrowDown') { const first = resultsEl.querySelector('.btn-add'); if (first) { event.preventDefault(); first.focus(); } }
+  if (event.key === 'Enter') { const first = resultsEl.querySelector('.btn-add'); if (first) { event.preventDefault(); first.click(); } }
+});
+resultsEl.addEventListener('keydown', (event) => {
+  if (!['ArrowDown', 'ArrowUp', 'Escape'].includes(event.key)) return;
+  const buttons = [...resultsEl.querySelectorAll('.btn-add')];
+  const at = buttons.indexOf(document.activeElement.closest('.row')?.querySelector('.btn-add'));
+  event.preventDefault();
+  if (event.key === 'Escape') { qInput.focus(); return; }
+  const next = event.key === 'ArrowDown' ? at + 1 : at - 1;
+  if (next < 0) qInput.focus(); else if (buttons[next]) buttons[next].focus();
+});
+function handleListClick(event) {
+  const add = event.target.closest('[data-add]');
+  if (add) { togglePick(+add.dataset.add, { from: add }); return; }
+  const sim = event.target.closest('[data-sim]');
+  if (sim) openSimilar(+sim.dataset.sim, sim);
+}
+resultsEl.addEventListener('click', handleListClick);
+
+/* ------------------------------------------------------------------ persona panel */
+function renderPersonaPanel() {
+  const info = state.info;
+  const profile = info.personas.profile;
+  const p = state.persona;
+  const nameEl = $('#persona-name'), whyEl = $('#persona-why');
+  if (!p) {
+    nameEl.textContent = 'Not placed yet';
+    whyEl.textContent = 'Add a movie and K-Means places you with the viewers whose taste looks most like yours.';
+    $('#persona-dist').innerHTML = '';
+    return;
+  }
+  nameEl.textContent = profile[p.label].persona;
+  const overall = info.persona_model.overall_share;
+  const strong = p.lifts.map((l, g) => ({ ...l, base: overall[g] })).filter((l) => l.share > 0).sort((a, b) => b.lift - a.lift).slice(0, 3);
+  const share = (v) => (v >= 0.095 ? pct(v, 0) : pct(v, 1));
+  const listText = strong.map((l) => `<b>${esc(l.genre)}</b> (${share(l.share)} vs ${share(l.base)})`);
+  const joined = listText.length > 1 ? listText.slice(0, -1).join(', ') + ' and ' + listText[listText.length - 1] : listText[0];
+  whyEl.innerHTML = `Compared with the average viewer, your genre mix has more ${joined}. ${pct(profile[p.label].share_of_users, 0)} of MovieLens viewers are in this group.`;
+  const max = Math.max(...p.distances) * 1.05;
+  const order = p.distances.map((d, c) => [d, c]).sort((a, b) => a[0] - b[0]);
+  $('#persona-dist').innerHTML = `<div class="hbar" style="--compact:1">` + order.map(([d, c]) =>
+    `<div class="hbar-row${c === p.label ? '' : ' is-muted'}" style="grid-template-columns:minmax(0,1.618fr) minmax(0,1fr) 2.4rem;min-height:21px;padding-block:1px">
+      <span class="hbar-label" style="padding-left:0">${esc(profile[c].persona)}</span>
+      <span class="hbar-track" style="height:8px"><span class="hbar-bar" style="--v:${(d / max).toFixed(4)}"></span></span>
+      <span class="hbar-value" style="padding-right:0">${d.toFixed(1)}</span></div>`).join('') + '</div>';
+}
+
+/* ------------------------------------------------------------------ recommendations */
+const recGrid = $('#rec-grid');
+function renderRecs() {
+  const info = state.info;
+  const sub = $('#recs-sub');
+  if (!state.neighbors) {
+    recGrid.innerHTML = Array.from({ length: 10 }, (_, k) => `<li class="rec skeleton" style="--i:${k}"><div class="poster" aria-hidden="true"></div><div><div class="bar" style="width:61.8%"></div><div class="bar" style="width:38.2%"></div></div></li>`).join('');
+    return;
+  }
+  const liked = state.picks;
+  let items;
+  if (!liked.length) {
+    $('#recs-title').textContent = 'Popular with everyone';
+    sub.textContent = 'The ten most-rated movies. Add one you like and this list becomes yours.';
+    items = info.meta.popular_order.slice(0, 10).map((index) => ({ index, score: 0, because: -1, popular: true }));
+  } else {
+    $('#recs-title').textContent = 'Recommended for you';
+    items = Core.recommend(liked, state.neighbors, info.meta.popular_order, 10);
+    const personal = items.filter((r) => !r.popular).length;
+    sub.textContent = `Top ${items.length} from EASE, worked out in your browser from your ${liked.length} ${liked.length === 1 ? 'pick' : 'picks'}.` +
+      (personal < items.length ? ` ${items.length - personal} filled from the most-rated movies because your picks have few neighbours.` : '');
+  }
+  state.recs = items;
+  const top = items.reduce((m, r) => Math.max(m, r.score), 0) || 1;
+  recGrid.innerHTML = items.map((r, k) => {
+    const m = state.movies[r.index];
+    const picked = isPicked(r.index);
+    const why = r.because >= 0 ? `Because you liked <b>${esc(state.movies[r.because].title)}</b>` : (liked.length ? 'Popular pick' : esc(ratingLine(m)));
+    return `<li class="rec" style="--i:${k}">
+      <div class="poster" style="${posterVars(m)};--pt:${posterTitleSize(m.title)}" aria-hidden="true">${spiralSvg}<span class="poster-top"><span>${k + 1}</span><span>${m.year}</span></span><span class="poster-title">${esc(m.title)}</span></div>
+      <div>
+        <p class="rec-rank">${k + 1}</p>
+        <h3 class="rec-title">${esc(m.title)}</h3>
+        <p class="rec-meta">${esc(movieLine(m))}</p>
+        <p class="rec-why">${why}</p>
+        ${r.score > 0 ? `<div class="meter" role="img" aria-label="Relative score ${Math.round((r.score / top) * 100)} percent of the top pick"><span style="--v:${(r.score / top).toFixed(3)}"></span></div>` : ''}
+      </div>
+      <div class="rec-actions">
+        <button class="btn-add" type="button" data-add="${r.index}" aria-pressed="${picked}" aria-label="${picked ? 'Remove' : 'Add'} ${esc(m.title)} ${picked ? 'from' : 'to'} your picks"><svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'Added' : 'Add'}</span></button>
+        <button class="btn-sim" type="button" data-sim="${r.index}" aria-label="Movies similar to ${esc(m.title)}" title="More like this"><svg aria-hidden="true"><use href="#i-sim"></use></svg></button>
+      </div>
+    </li>`;
+  }).join('');
+}
+recGrid.addEventListener('click', handleListClick);
+
+/* ------------------------------------------------------------------ similar-movies sheet */
+const sheet = $('#sheet');
+let sheetMovie = -1, sheetOpener = null;
+function renderSheet() {
+  const i = sheetMovie;
+  const m = state.movies[i];
+  $('#sheet-title').textContent = m.title;
+  $('#sheet-meta').textContent = `${movieLine(m)} · ${ratingLine(m)}`;
+  $('#sheet-poster').setAttribute('style', posterVars(m));
+  const add = $('#sheet-add');
+  const picked = isPicked(i);
+  add.setAttribute('aria-pressed', String(picked));
+  add.innerHTML = `<svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'In your picks' : 'Add to picks'}</span>`;
+  const nb = state.neighbors ? state.neighbors[i] : null;
+  const list = $('#sheet-list');
+  if (!nb) { list.innerHTML = '<li class="no-results">Loading the model…</li>'; return; }
+  if (!nb.similar_to.length) { list.innerHTML = '<li class="no-results">Too few people rated this movie to find neighbours.</li>'; return; }
+  list.innerHTML = nb.similar_to.map((j, k) => rowHtml(j, '', `<br><span class="sim-value">similarity ${nb.similar_w[k].toFixed(3)}</span>`)).join('');
+}
+function openSimilar(i, opener) {
+  sheetMovie = i;
+  sheetOpener = opener || null;
+  renderSheet();
+  if (!sheet.open) sheet.showModal();
+  $('#sheet-list').scrollTop = 0;
+}
+function closeSheet() {
+  if (!sheet.open) return;
+  if (motionQuery.matches) { sheet.close(); return; }
+  sheet.classList.add('closing');
+  setTimeout(() => { sheet.classList.remove('closing'); sheet.close(); }, 262);
+}
+sheet.addEventListener('close', () => { if (sheetOpener && document.contains(sheetOpener)) sheetOpener.focus(); });
+sheet.addEventListener('cancel', (event) => { event.preventDefault(); closeSheet(); });
+sheet.addEventListener('click', (event) => { if (event.target === sheet) closeSheet(); });
+$('#sheet-close').addEventListener('click', closeSheet);
+$('#sheet-add').addEventListener('click', () => togglePick(sheetMovie));
+$('#sheet-list').addEventListener('click', (event) => {
+  const add = event.target.closest('[data-add]');
+  if (add) { togglePick(+add.dataset.add, { from: add }); return; }
+  const sim = event.target.closest('[data-sim]');
+  if (sim) { sheetMovie = +sim.dataset.sim; renderSheet(); $('#sheet-list').scrollTop = 0; }
+});
+
+/* ------------------------------------------------------------------ HTML bar chart */
+function niceTicks(max, count = 4) {
+  const raw = max / count;
+  const mag = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map((f) => f * mag).find((s) => s >= raw);
+  const n = Math.max(1, Math.ceil(max / step - 1e-9));
+  return Array.from({ length: n + 1 }, (_, k) => +(k * step).toFixed(10));
+}
+function hbarChart(el, rows, { format, domainMax, onHover }) {
+  const ticks = niceTicks(domainMax);
+  const max = ticks[ticks.length - 1];
+  if (!el.querySelector('.hbar-rows')) {
+    el.innerHTML = `<div class="hbar-axis" aria-hidden="true"><span></span><div class="hbar-ticks"></div><span></span></div><div class="hbar-rows"><div class="hbar-grid" aria-hidden="true"><div></div></div></div>`;
+  }
+  el.querySelector('.hbar-ticks').innerHTML = ticks.map((t) => `<span style="left:${(t / max) * 100}%">${format.tick(t)}</span>`).join('');
+  el.querySelector('.hbar-grid div').innerHTML = ticks.map((t, k) => `<i class="${k === 0 ? 'base' : ''}" style="left:${(t / max) * 100}%"></i>`).join('');
+  const container = el.querySelector('.hbar-rows');
+  const existing = new Map([...container.querySelectorAll('.hbar-row')].map((r) => [r.dataset.key, r]));
+  const before = new Map([...existing].map(([k, r]) => [k, r.getBoundingClientRect().top]));
+  rows.forEach((row) => {
+    let r = existing.get(row.key);
+    if (!r) {
+      r = document.createElement('div');
+      r.className = 'hbar-row';
+      r.dataset.key = row.key;
+      r.tabIndex = 0;
+      r.innerHTML = `<span class="hbar-label"></span><span class="hbar-track"><span class="hbar-bar"></span><span class="hbar-ci"></span></span><span class="hbar-value"></span>`;
+      r.addEventListener('pointerenter', (e) => onHover && onHover(r.dataset.key, e));
+      r.addEventListener('pointermove', (e) => onHover && onHover(r.dataset.key, e));
+      r.addEventListener('pointerleave', hideTip);
+      r.addEventListener('focus', () => { const b = r.getBoundingClientRect(); onHover && onHover(r.dataset.key, { clientX: b.left + b.width * 0.618, clientY: b.top }); });
+      r.addEventListener('blur', hideTip);
+    }
+    r.querySelector('.hbar-label').innerHTML = row.label;
+    r.classList.toggle('is-muted', !!row.muted);
+    r.style.setProperty('--v', (row.value / max).toFixed(4));
+    if (row.k) r.style.setProperty('--k', row.k); else r.style.removeProperty('--k');
+    const ci = r.querySelector('.hbar-ci');
+    if (row.lo != null) { ci.hidden = false; r.style.setProperty('--lo', (row.lo / max).toFixed(4)); r.style.setProperty('--hi', (row.hi / max).toFixed(4)); } else ci.hidden = true;
+    r.querySelector('.hbar-value').textContent = format.value(row.value);
+    r.setAttribute('aria-label', row.aria);
+    container.appendChild(r);
+  });
+  if (!motionQuery.matches && before.size) {
+    container.querySelectorAll('.hbar-row').forEach((r) => {
+      const old = before.get(r.dataset.key);
+      if (old == null) return;
+      const delta = old - r.getBoundingClientRect().top;
+      if (Math.abs(delta) < 1) return;
+      r.animate([{ transform: `translateY(${delta}px)` }, { transform: 'none' }], { duration: 685, easing: 'cubic-bezier(0.146, 0.618, 0.236, 1)' });
+    });
+  }
+}
+
+/* ------------------------------------------------------------------ SVG line chart */
+const SVGNS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs, parent) {
+  const e = document.createElementNS(SVGNS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+const charts = [];
+function lineChart(el, spec) {
+  const draw = () => {
+    const width = Math.max(240, el.clientWidth);
+    const height = spec.height || Math.round(width / PHI);
+    const m = Object.assign({ top: 13, right: 13, bottom: 42, left: 46 }, spec.margin || {});
+    const iw = width - m.left - m.right, ih = height - m.top - m.bottom;
+    el.innerHTML = '';
+    const svg = svgEl('svg', { viewBox: `0 0 ${width} ${height}`, height, role: 'img', 'aria-label': spec.aria }, el);
+    const xv = spec.x.values;
+    const tx = spec.x.log ? (v) => Math.log(v) : (v) => v;
+    const x0 = tx(spec.x.min ?? xv[0]), x1 = tx(spec.x.max ?? xv[xv.length - 1]);
+    const X = (v) => m.left + ((tx(v) - x0) / (x1 - x0)) * iw;
+    const [y0, y1] = spec.y.domain;
+    const Y = (v) => m.top + ih - ((v - y0) / (y1 - y0)) * ih;
+    const grid = svgEl('g', { class: 'grid' }, svg);
+    for (const t of spec.y.ticks) {
+      svgEl('line', { x1: m.left, x2: m.left + iw, y1: Y(t), y2: Y(t) }, grid);
+      const label = svgEl('text', { x: m.left - 8, y: Y(t) + 4, 'text-anchor': 'end' }, svg);
+      label.textContent = spec.y.format(t);
+    }
+    svgEl('line', { class: 'axis-line', x1: m.left, x2: m.left + iw, y1: m.top + ih, y2: m.top + ih }, svg);
+    for (const t of spec.x.ticks || xv) {
+      const label = svgEl('text', { x: X(t), y: m.top + ih + 18, 'text-anchor': 'middle' }, svg);
+      label.textContent = spec.x.format ? spec.x.format(t) : t;
+    }
+    if (spec.x.title) { const t = svgEl('text', { class: 'axis-title', x: m.left + iw / 2, y: height - 4, 'text-anchor': 'middle' }, svg); t.textContent = spec.x.title; }
+    if (spec.under) spec.under(svg, { X, Y, m, iw, ih });
+    for (const s of spec.series) {
+      const pts = s.values.map((v, k) => [X(xv[k]), Y(v)]);
+      if (s.area) svgEl('path', { class: 'area', d: `M${pts[0][0]} ${Y(y0)}` + pts.map((p) => `L${p[0]} ${p[1]}`).join('') + `L${pts[pts.length - 1][0]} ${Y(y0)}Z`, style: `fill:${s.color}` }, svg);
+      svgEl('path', { class: 'line', d: pts.map((p, k) => `${k ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(''), style: `stroke:${s.color}` }, svg);
+      if (s.markers !== false) for (const p of pts) svgEl('circle', { class: 'marker', cx: p[0], cy: p[1], r: 4, style: `fill:${s.color}` }, svg);
+    }
+    if (spec.over) spec.over(svg, { X, Y, m, iw, ih });
+    const cross = svgEl('line', { class: 'crosshair', y1: m.top, y2: m.top + ih, x1: 0, x2: 0, visibility: 'hidden' }, svg);
+    const hit = svgEl('rect', { class: 'hit', x: m.left, y: m.top, width: iw, height: ih }, svg);
+    const nearest = (clientX) => {
+      const box = svg.getBoundingClientRect();
+      const px = ((clientX - box.left) / box.width) * width;
+      let best = 0;
+      xv.forEach((v, k) => { if (Math.abs(X(v) - px) < Math.abs(X(xv[best]) - px)) best = k; });
+      return best;
+    };
+    const move = (e) => {
+      const k = nearest(e.clientX);
+      cross.setAttribute('x1', X(xv[k])); cross.setAttribute('x2', X(xv[k])); cross.setAttribute('visibility', 'visible');
+      showTip(spec.tooltip(k), e.clientX, svg.getBoundingClientRect().top + (m.top / height) * svg.getBoundingClientRect().height + 8);
+    };
+    hit.addEventListener('pointermove', move);
+    hit.addEventListener('pointerdown', move);
+    hit.addEventListener('pointerleave', () => { hideTip(); cross.setAttribute('visibility', 'hidden'); });
+  };
+  charts.push({ el, draw });
+  draw();
+}
+let resizeFrame = 0;
+const resizeObserver = new ResizeObserver(() => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => charts.forEach((c) => c.draw()));
+});
+
+/* ------------------------------------------------------------------ personas section */
+function renderPersonas() {
+  const P = state.info.personas;
+  $('#pca-var').textContent = pct(P.pca_variance_explained, 0);
+  const youLabel = state.persona ? state.persona.label : -1;
+  const maxShare = Math.max(...P.profile.map((p) => p.share_of_users));
+  $('#persona-grid').innerHTML = P.profile.map((p, c) => `
+    <article class="p-card${c === youLabel ? ' is-you' : ''}" aria-label="${esc(p.persona)}${c === youLabel ? ', your persona' : ''}">
+      ${c === youLabel ? '<span class="you-tag">You</span>' : ''}
+      <h3>${esc(p.persona)}</h3>
+      <div>
+        <p class="p-share"><b>${pct(p.share_of_users)}</b> of viewers · ${nf.format(p.users)}</p>
+        <div class="p-bar" style="margin-top:var(--sp-2)"><i style="--v:${(p.share_of_users / maxShare).toFixed(3)}"></i></div>
+      </div>
+      <dl>
+        <div><dt>Watches more</dt><dd class="lift-tags">${p.top_genres.map((g, k) => `<span>${esc(g)} ×${p.top_genre_lifts[k].toFixed(2)}</span>`).join('')}</dd></div>
+        <div><dt>Signature movies</dt><dd>${p.signature_movies.map(esc).join(' · ')}</dd></div>
+        <div><dt>Who</dt><dd>${pct(p.share_female, 0)} women · median ${nf.format(Math.round(p.median_ratings_per_user))} ratings · most over-represented age ${esc(p.most_over_represented_age)}</dd></div>
+      </dl>
+    </article>`).join('');
+  renderHeatmap();
+}
+function liftColor(lift) {
+  const v = Math.max(-1, Math.min(1, Math.log(lift) / Math.log(3)));
+  const p = Math.round(Math.abs(v) * 100);
+  return v >= 0 ? `color-mix(in oklab, var(--div-pos) ${p}%, var(--div-mid))` : `color-mix(in oklab, var(--div-neg) ${p}%, var(--div-mid))`;
+}
+function renderHeatmap() {
+  const P = state.info.personas;
+  const L = P.genre_lift;
+  const youLabel = state.persona ? state.persona.label : -1;
+  let html = '<span></span>' + L.columns.map((g) => `<span class="col-label">${esc(g)}</span>`).join('');
+  L.index.forEach((name, r) => {
+    html += `<span class="row-label${r === youLabel ? ' is-you' : ''}">${esc(name)}</span>`;
+    html += L.data[r].map((lift, c) => {
+      const strong = Math.abs(Math.log(lift) / Math.log(3)) > 0.55;
+      return `<span class="cell${strong ? ' strong' : ''}" style="background:${liftColor(lift)}" data-r="${r}" data-c="${c}">${lift >= 1.95 || lift <= 0.52 ? '×' + lift.toFixed(1) : ''}</span>`;
+    }).join('');
+  });
+  const heat = $('#heat');
+  heat.innerHTML = html;
+  renderTable('heat-table', ['Persona', ...L.columns], L.index.map((name, r) => [name, ...L.data[r].map((v) => '×' + v.toFixed(2))]));
+}
+$('#heat').addEventListener('pointerover', (event) => {
+  const cell = event.target.closest('.cell');
+  if (!cell) return;
+  const L = state.info.personas.genre_lift;
+  const lift = L.data[+cell.dataset.r][+cell.dataset.c];
+  const b = cell.getBoundingClientRect();
+  showTip(`<b>${esc(L.index[+cell.dataset.r])}</b><br>${esc(L.columns[+cell.dataset.c])}: ×${lift.toFixed(2)} vs the average viewer`, b.left + b.width / 2, b.top);
+});
+$('#heat').addEventListener('pointerleave', hideTip);
+
+function renderKSelection() {
+  const P = state.info.personas;
+  const rows = P.k_selection;
+  const ks = rows.map((r) => r.k);
+  const chosen = P.chosen_k;
+  const ci = ks.indexOf(chosen);
+  $('#k-sub').innerHTML = `No criterion has a sharp optimum, so k comes from the average rank across silhouette, Calinski–Harabasz, Davies–Bouldin and bootstrap stability. <b>k = ${chosen}</b> ranks best: silhouette ${rows[ci].silhouette.toFixed(3)} and ${pct(rows[ci].ari_mean, 1)} agreement across resamples (ARI).`;
+  const wrap = $('#k-charts');
+  const panels = [
+    { key: 'inertia', title: 'Elbow', sub: 'Within-cluster sum of squares, ×1,000', fmt: (v) => (v / 1000).toFixed(0), tipFmt: (v) => nf.format(Math.round(v)) },
+    { key: 'silhouette', title: 'Silhouette', sub: 'Higher is better', fmt: (v) => v.toFixed(2), tipFmt: (v) => v.toFixed(3) },
+    { key: 'ari_mean', title: 'Stability', sub: 'ARI across 80% resamples', fmt: (v) => v.toFixed(1), tipFmt: (v) => v.toFixed(3) },
+  ];
+  wrap.innerHTML = panels.map((p) => `<div><h4>${p.title}<small>${p.sub}</small></h4><div class="chart" data-k="${p.key}"></div></div>`).join('');
+  panels.forEach((p) => {
+    const values = rows.map((r) => r[p.key]);
+    let lo = Math.min(...values), hi = Math.max(...values);
+    const pad = (hi - lo) * 0.12;
+    lo -= pad; hi += pad;
+    if (p.key === 'ari_mean') { lo = Math.min(lo, 0.5); hi = 1; }
+    const step = (hi - lo) / 3;
+    const ticks = [lo + step * 0.5, lo + step * 1.5, lo + step * 2.5].map((t) => +t.toPrecision(2));
+    const el = wrap.querySelector(`[data-k="${p.key}"]`);
+    lineChart(el, {
+      aria: `${p.title} by number of clusters k; chosen k is ${chosen}`,
+      height: 144,
+      margin: { left: 38, bottom: 34, right: 8, top: 8 },
+      x: { values: ks, ticks: [2, 4, 6, 8, 10, 12], title: 'k' },
+      y: { domain: [lo, hi], ticks, format: p.fmt },
+      series: [{ values, color: 'var(--s1)' }],
+      under: (svg, { X, m, ih }) => { svgEl('rect', { class: 'chosen-band', x: X(chosen) - 9, y: m.top, width: 18, height: ih, rx: 3 }, svg); },
+      over: (svg, { X, Y }) => { svgEl('circle', { cx: X(chosen), cy: Y(rows[ci][p.key]), r: 6, style: 'fill:var(--accent);stroke:var(--surface);stroke-width:2' }, svg); },
+      tooltip: (k) => `<b>k = ${ks[k]}</b>${ks[k] === chosen ? ' (chosen)' : ''}<br>${p.title}: ${p.tipFmt(values[k])}`,
+    });
+    resizeObserver.observe(el);
+  });
+  renderTable('k-table', ['k', 'Inertia', 'Silhouette', 'Calinski–Harabasz', 'Davies–Bouldin', 'Stability (ARI)', 'Smallest cluster', 'Mean rank'],
+    rows.map((r) => [String(r.k), nf.format(Math.round(r.inertia)), r.silhouette.toFixed(3), r.calinski_harabasz.toFixed(0), r.davies_bouldin.toFixed(3), r.ari_mean.toFixed(3), pct(r.smallest_cluster_share), r.mean_rank.toFixed(2)]));
+}
+
+function renderPersonaFacts() {
+  const P = state.info.personas;
+  const methods = P.method_comparison;
+  const gmm = methods.find((m) => m.method.startsWith('Gaussian'));
+  const ward = methods.find((m) => m.method.startsWith('Agglomerative'));
+  const demo = Object.fromEntries(P.demographics.map((d) => [d.variable, d]));
+  const sizes = P.hdbscan.map((h) => h.min_cluster_size);
+  const family = P.profile.find((p) => p.persona.startsWith('Family'));
+  const overallFemale = state.info.eda.stats.share_female_users;
+  $('#persona-facts').innerHTML = `
+    <div class="fact"><h4>Taste is a continuum</h4><p>HDBSCAN finds <b>no dense clusters</b> for any minimum size from ${sizes[0]} to ${sizes[sizes.length - 1]}: every viewer is labelled noise. There are no islands of taste, so the personas are a useful way to partition a smooth space, which is the job K-Means does well.</p></div>
+    <div class="fact"><h4>Other methods disagree</h4><p>With the same k, a Gaussian mixture and Ward linkage agree with K-Means only weakly (adjusted Rand <b>${gmm.ari_vs_kmeans.toFixed(2)}</b> and <b>${ward.ari_vs_kmeans.toFixed(2)}</b>), and their silhouettes are lower (${gmm.silhouette.toFixed(3)} and ${ward.silhouette.toFixed(3)} vs ${methods[0].silhouette.toFixed(3)}).</p></div>
+    <div class="fact"><h4>Demographics matter, a little</h4><p>Personas are linked to gender (Cramér's V <b>${demo.gender.cramers_v.toFixed(2)}</b>), age (<b>${demo.age_group.cramers_v.toFixed(2)}</b>) and occupation (<b>${demo.occupation.cramers_v.toFixed(2)}</b>), all p &lt; 10⁻⁷⁰ but weak. ${esc(family.persona)} are ${pct(family.share_female, 0)} women against ${pct(overallFemale, 0)} overall.</p></div>`;
+}
+
+/* ------------------------------------------------------------------ movie map */
+const mapCanvas = $('#map-canvas');
+const mapCtx = mapCanvas.getContext('2d');
+let mapPoints = [], mapHover = -1, mapPinned = -1, mapRedrawUntil = 0;
+function mapLayout() {
+  const rect = mapCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(200, rect.width), h = w / PHI;
+  mapCanvas.width = Math.round(w * dpr); mapCanvas.height = Math.round(h * dpr);
+  mapCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const pad = 13;
+  const xs = mapPoints.map((p) => p.x), ys = mapPoints.map((p) => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const scale = Math.min((w - 2 * pad) / (maxX - minX), (h - 2 * pad) / (maxY - minY));
+  const ox = (w - (maxX - minX) * scale) / 2, oy = (h - (maxY - minY) * scale) / 2;
+  for (const p of mapPoints) { p.px = ox + (p.x - minX) * scale; p.py = oy + (p.y - minY) * scale; }
+  return { w, h };
+}
+let mapSize = { w: 0, h: 0 };
+function drawMap() {
+  if (!mapPoints.length) return;
+  const { w, h } = mapSize;
+  const c = mapCtx;
+  c.clearRect(0, 0, w, h);
+  const dot = cssVar('--dot'), s1 = cssVar('--s1'), s2 = cssVar('--s2'), s3 = cssVar('--s3'), surface = cssVar('--surface'), ink = cssVar('--ink');
+  const sel = state.cluster;
+  c.globalAlpha = 0.85;
+  c.fillStyle = dot;
+  for (const p of mapPoints) { if (p.cluster === sel) continue; c.beginPath(); c.arc(p.px, p.py, 2.1, 0, Math.PI * 2); c.fill(); }
+  c.globalAlpha = 1;
+  if (sel != null) {
+    c.fillStyle = s1;
+    for (const p of mapPoints) { if (p.cluster !== sel) continue; c.beginPath(); c.arc(p.px, p.py, 2.8, 0, Math.PI * 2); c.fill(); }
+  }
+  const ring = (p, color, r) => { c.beginPath(); c.arc(p.px, p.py, r + 2, 0, Math.PI * 2); c.fillStyle = surface; c.fill(); c.beginPath(); c.arc(p.px, p.py, r, 0, Math.PI * 2); c.fillStyle = color; c.fill(); };
+  const byIndex = state.mapIndex;
+  for (const r of state.recs) { const p = byIndex.get(r.index); if (p && !isPicked(r.index)) ring(p, s3, 4.5); }
+  for (const i of state.picks) { const p = byIndex.get(i); if (p) ring(p, s2, 5.5); }
+  const focus = mapPinned >= 0 ? mapPinned : mapHover;
+  if (focus >= 0) {
+    const p = mapPoints[focus];
+    c.beginPath(); c.arc(p.px, p.py, 8, 0, Math.PI * 2); c.strokeStyle = ink; c.lineWidth = 1.5; c.stroke();
+  }
+}
+function mapResize() { if (!mapPoints.length) return; mapSize = mapLayout(); drawMap(); }
+function nearestPoint(event) {
+  const rect = mapCanvas.getBoundingClientRect();
+  const x = event.clientX - rect.left, y = event.clientY - rect.top;
+  let best = -1, bestD = 15 * 15;
+  for (let k = 0; k < mapPoints.length; k++) {
+    const p = mapPoints[k];
+    const d = (p.px - x) ** 2 + (p.py - y) ** 2;
+    if (d < bestD) { bestD = d; best = k; }
+  }
+  return best;
+}
+function mapTip(k) {
+  const p = mapPoints[k];
+  const m = state.movies[p.index];
+  const cl = state.info.movie_clusters.profile[p.cluster];
+  const rect = mapCanvas.getBoundingClientRect();
+  showTip(`<b>${esc(m.title)}</b> (${m.year})<br>${esc(m.genres.join(', '))}<br>${esc(ratingLine(m))}<br><small>Group: ${esc(cl.name)}</small>`, rect.left + p.px, rect.top + p.py - 4);
+}
+mapCanvas.addEventListener('pointermove', (event) => {
+  if (event.pointerType === 'touch') return;
+  const k = nearestPoint(event);
+  if (k !== mapHover) { mapHover = k; drawMap(); }
+  if (k >= 0) mapTip(k); else if (mapPinned < 0) hideTip();
+});
+mapCanvas.addEventListener('pointerleave', () => { mapHover = -1; drawMap(); if (mapPinned < 0) hideTip(); });
+mapCanvas.addEventListener('click', (event) => {
+  const k = nearestPoint(event);
+  mapPinned = k;
+  drawMap();
+  if (k >= 0) {
+    mapTip(k);
+    const m = state.movies[mapPoints[k].index];
+    $('#map-note').innerHTML = `<b style="color:var(--ink)">${esc(m.title)}</b> (${m.year}). <button class="text-btn" type="button" data-map-sim="${mapPoints[k].index}">More like this</button> · <button class="text-btn" type="button" data-map-add="${mapPoints[k].index}">${isPicked(mapPoints[k].index) ? 'Remove from picks' : 'Add to picks'}</button>`;
+  } else { hideTip(); $('#map-note').textContent = 'Hover or tap a dot to see the movie.'; }
+});
+$('#map-note').addEventListener('click', (event) => {
+  const sim = event.target.closest('[data-map-sim]');
+  if (sim) { openSimilar(+sim.dataset.mapSim, sim); return; }
+  const add = event.target.closest('[data-map-add]');
+  if (add) { togglePick(+add.dataset.mapAdd); add.textContent = isPicked(+add.dataset.mapAdd) ? 'Remove from picks' : 'Add to picks'; }
+});
+function renderClusterList() {
+  const prof = state.info.movie_clusters.profile;
+  $('#cluster-list').innerHTML = prof.map((c) => `<button class="cluster-btn" type="button" data-cluster="${c.cluster}" aria-pressed="${state.cluster === c.cluster}">
+      <i aria-hidden="true"></i><span>${esc(c.name)}<small>${c.examples.slice(0, 2).map(esc).join(' · ')}</small></span><span class="n">${c.movies}</span></button>`).join('');
+}
+$('#cluster-list').addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-cluster]');
+  if (!btn) return;
+  const c = +btn.dataset.cluster;
+  state.cluster = state.cluster === c ? null : c;
+  state.clusterAuto = false;
+  document.querySelectorAll('.cluster-btn').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.cluster === state.cluster)));
+  drawMap();
+});
+function autoCluster() {
+  if (!state.clusterAuto) return;
+  const counts = new Map();
+  for (const r of state.recs) { const p = state.mapIndex.get(r.index); if (p) counts.set(p.cluster, (counts.get(p.cluster) || 0) + 1); }
+  let best = null, bestN = 0;
+  counts.forEach((n, c) => { if (n > bestN) { bestN = n; best = c; } });
+  state.cluster = best;
+  document.querySelectorAll('.cluster-btn').forEach((b) => b.setAttribute('aria-pressed', String(+b.dataset.cluster === state.cluster)));
+}
+themeListeners.push(() => {
+  mapRedrawUntil = performance.now() + 760;
+  const tick = () => { drawMap(); if (performance.now() < mapRedrawUntil) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+});
+
+/* ------------------------------------------------------------------ models section */
+const METRICS = [
+  { key: 'ndcg', label: 'NDCG@10', sub: 'NDCG@10 with 95% bootstrap intervals over 5,968 viewers. Higher is better.', ci: true },
+  { key: 'precision', label: 'Precision', sub: 'Share of the 10 recommendations the viewer later rated 4 or 5 stars.' },
+  { key: 'recall', label: 'Recall', sub: 'Share of the viewer’s hidden 4- and 5-star movies found in the top 10.' },
+  { key: 'hit_rate', label: 'Hit rate', sub: 'Share of viewers with at least one hit in their top 10.' },
+  { key: 'coverage', label: 'Coverage', sub: 'Share of the catalogue that appears in anyone’s top 10.' },
+  { key: 'long_tail_share', label: 'Long tail', sub: 'Share of recommendations outside the 10% most-rated movies.' },
+];
+let metric = 'ndcg';
+function renderLeaderboard() {
+  const B = state.info.benchmarks;
+  const spec = METRICS.find((m) => m.key === metric);
+  const rows = [...B.ranking].sort((a, b) => b[metric] - a[metric]);
+  const max = Math.max(...rows.map((r) => (spec.ci ? r.ndcg_ci_high : r[metric])));
+  $('#lb-sub').textContent = spec.sub;
+  const digits = metric === 'ndcg' || metric === 'precision' || metric === 'recall' ? 3 : 2;
+  hbarChart($('#leaderboard'), rows.map((r) => ({
+    key: r.model,
+    label: `${esc(shortName(r.model))}<small>${esc(r.family)}</small>`,
+    value: r[metric],
+    lo: spec.ci ? r.ndcg_ci_low : null,
+    hi: spec.ci ? r.ndcg_ci_high : null,
+    muted: r.model !== 'EASE (linear autoencoder)',
+    aria: `${shortName(r.model)}: ${spec.label} ${r[metric].toFixed(digits === 3 ? 4 : 3)}`,
+  })), {
+    domainMax: max,
+    format: { value: (v) => (digits === 3 ? v.toFixed(3) : pct(v, 0)), tick: (v) => (digits === 3 ? (v === 0 ? '0' : v.toFixed(2).replace(/^0/, '')) : pct(v, 0)) },
+    onHover: (key, e) => {
+      const r = B.ranking.find((x) => x.model === key);
+      const params = Object.entries(B.best_params.ranking[key] || {}).map(([k, v]) => `${k} = ${v}`).join(', ');
+      showTip(`<b>${esc(key)}</b><br>
+        <span class="tip-row"><span>NDCG@10</span><span>${r.ndcg.toFixed(4)} [${r.ndcg_ci_low.toFixed(3)}, ${r.ndcg_ci_high.toFixed(3)}]</span></span>
+        <span class="tip-row"><span>Validation NDCG@10</span><span>${r.val_ndcg.toFixed(4)}</span></span>
+        <span class="tip-row"><span>Precision · Recall</span><span>${r.precision.toFixed(3)} · ${r.recall.toFixed(3)}</span></span>
+        <span class="tip-row"><span>Hit rate</span><span>${pct(r.hit_rate)}</span></span>
+        <span class="tip-row"><span>Coverage · Long tail</span><span>${pct(r.coverage)} · ${pct(r.long_tail_share)}</span></span>
+        ${params ? `<small>Tuned: ${esc(params)}</small>` : ''}`, e.clientX, e.clientY - 8);
+    },
+  });
+  document.querySelectorAll('#lb-tabs .tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.metric === metric)));
+}
+function renderModels() {
+  const B = state.info.benchmarks;
+  $('#lb-tabs').innerHTML = METRICS.map((m) => `<button class="tab" role="tab" type="button" data-metric="${m.key}" aria-selected="${m.key === metric}">${m.label}</button>`).join('');
+  $('#lb-tabs').addEventListener('click', (event) => {
+    const t = event.target.closest('[data-metric]');
+    if (t) { metric = t.dataset.metric; renderLeaderboard(); }
+  });
+  $('#lb-tabs').addEventListener('keydown', (event) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+    const k = METRICS.findIndex((m) => m.key === metric);
+    metric = METRICS[(k + (event.key === 'ArrowRight' ? 1 : METRICS.length - 1)) % METRICS.length].key;
+    renderLeaderboard();
+    $(`#lb-tabs [data-metric="${metric}"]`).focus();
+  });
+  renderLeaderboard();
+  renderTable('lb-table', ['Model', 'NDCG@10', '95% CI', 'Validation NDCG', 'Precision', 'Recall', 'Hit rate', 'Coverage', 'Long tail'],
+    B.ranking.map((r) => [r.model, r.ndcg.toFixed(4), `${r.ndcg_ci_low.toFixed(4)} – ${r.ndcg_ci_high.toFixed(4)}`, r.val_ndcg.toFixed(4), r.precision.toFixed(4), r.recall.toFixed(4), pct(r.hit_rate), pct(r.coverage), pct(r.long_tail_share)]));
+
+  const rating = [...B.rating].sort((a, b) => a.rmse - b.rmse);
+  hbarChart($('#rmse-chart'), rating.map((r, k) => ({
+    key: r.model, label: esc(shortName(r.model)), value: r.rmse, muted: k !== 0, aria: `${shortName(r.model)}: RMSE ${r.rmse.toFixed(4)}`,
+  })), {
+    domainMax: Math.max(...rating.map((r) => r.rmse)),
+    format: { value: (v) => v.toFixed(3), tick: (v) => (v === 0 ? '0' : v.toFixed(1)) },
+    onHover: (key, e) => {
+      const r = B.rating.find((x) => x.model === key);
+      const params = Object.entries(B.best_params.rating[key] || {}).map(([k, v]) => `${k} = ${v}`).join(', ');
+      showTip(`<b>${esc(key)}</b><br><span class="tip-row"><span>RMSE</span><span>${r.rmse.toFixed(4)}</span></span><span class="tip-row"><span>MAE</span><span>${r.mae.toFixed(4)}</span></span><span class="tip-row"><span>Validation RMSE</span><span>${r.val_rmse.toFixed(4)}</span></span>${params ? `<small>Tuned: ${esc(params)}</small>` : ''}`, e.clientX, e.clientY - 8);
+    },
+  });
+  renderTable('rmse-table', ['Model', 'RMSE', 'MAE', 'Validation RMSE'], B.rating.map((r) => [r.model, r.rmse.toFixed(4), r.mae.toFixed(4), r.val_rmse.toFixed(4)]));
+
+  const ease = B.ranking.find((r) => r.model.startsWith('EASE'));
+  const knn = B.ranking.find((r) => r.model === 'Item-kNN (cosine)');
+  const pop = B.ranking.find((r) => r.model === 'Most popular');
+  const mfRank = B.ranking.find((r) => r.model.startsWith('Biased MF'));
+  const mfRate = B.rating.find((r) => r.model.startsWith('Biased MF'));
+  const vsSvd = B.significance['EASE (linear autoencoder) vs PureSVD (truncated SVD)'];
+  const vsPop = B.significance['EASE (linear autoencoder) vs Most popular'];
+  $('#model-facts').innerHTML = `
+    <div class="fact"><h4>EASE wins, by a small but real margin</h4><p>NDCG@10 <b>${ease.ndcg.toFixed(3)}</b>, ${pct(ease.ndcg / pop.ndcg - 1, 0)} above recommending the most popular movies. A paired bootstrap puts its lead over PureSVD at <b>${vsSvd.mean_difference.toFixed(4)}</b> (95% CI ${vsSvd.ci_low.toFixed(4)} to ${vsSvd.ci_high.toFixed(4)}) and over popularity at ${vsPop.mean_difference.toFixed(3)}.</p></div>
+    <div class="fact"><h4>Validation and test disagree</h4><p>Item-kNN led on validation (${knn.val_ndcg.toFixed(3)} vs ${ease.val_ndcg.toFixed(3)}); EASE led on test (${ease.ndcg.toFixed(3)} vs ${knn.ndcg.toFixed(3)}). Both are reported. This page uses EASE because each of its suggestions breaks down into the movies you picked.</p></div>
+    <div class="fact"><h4>Good ratings are not good rankings</h4><p>Biased MF predicts ratings best (RMSE <b>${mfRate.rmse.toFixed(3)}</b>) yet ranks worst (NDCG@10 <b>${mfRank.ndcg.toFixed(3)}</b>): ${pct(mfRank.long_tail_share, 0)} of its picks are obscure movies with high predicted ratings that people rarely watch.</p></div>`;
+  renderColdStart();
+}
+const COLD = [
+  { model: 'EASE (linear autoencoder)', color: 'var(--s1)' },
+  { model: 'Most popular', color: 'var(--s2)' },
+  { model: 'Item-kNN (cosine)', color: 'var(--s3)' },
+  { model: 'PureSVD (truncated SVD)', color: 'var(--s4)' },
+  { model: 'Taste clusters (K-Means)', color: 'var(--s5)' },
+];
+function renderColdStart() {
+  const rows = state.info.cold_start;
+  const ns = [...new Set(rows.map((r) => r.onboarding_ratings))].sort((a, b) => a - b);
+  const get = (model, n) => rows.find((r) => r.model === model && r.onboarding_ratings === n);
+  const series = COLD.map((s) => ({ ...s, values: ns.map((n) => get(s.model, n).ndcg) }));
+  $('#cold-legend').innerHTML = COLD.map((s) => `<span><i style="--k:${s.color}"></i>${esc(shortName(s.model))}</span>`).join('');
+  const all = series.flatMap((s) => s.values);
+  const lo = Math.floor(Math.min(...all) * 20) / 20, hi = Math.ceil(Math.max(...all) * 20) / 20;
+  const ticks = [];
+  for (let t = lo; t <= hi + 1e-9; t += 0.05) ticks.push(+t.toFixed(2));
+  const firstWin = (model) => ns.find((n) => get(model, n).ndcg > get('Most popular', n).ndcg);
+  const knnWin = firstWin('Item-kNN (cosine)'), easeWin = firstWin('EASE (linear autoencoder)');
+  const el = $('#cold-chart');
+  lineChart(el, {
+    aria: 'NDCG at 10 by number of onboarding ratings for five models',
+    x: { values: ns, log: true, title: 'Ratings a new viewer has given (log scale)' },
+    y: { domain: [lo, hi], ticks, format: (v) => v.toFixed(2) },
+    series,
+    under: (svg, { X, m, ih }) => {
+      if (!knnWin) return;
+      const x = X(knnWin);
+      svgEl('line', { class: 'annot-line', x1: x, x2: x, y1: m.top, y2: m.top + ih, 'stroke-dasharray': '2 3' }, svg);
+      const t = svgEl('text', { class: 'annot', x: x - 6, y: m.top + 12, 'text-anchor': 'end' }, svg);
+      t.textContent = 'popularity wins to the left';
+    },
+    tooltip: (k) => `<b>After ${ns[k]} rating${ns[k] === 1 ? '' : 's'}</b><br>` + [...series].sort((a, b) => b.values[k] - a.values[k]).map((s) => `<span class="tip-row"><span class="tip-key"><i style="--k:${s.color}"></i>${esc(shortName(s.model))}</span><span>${s.values[k].toFixed(3)}</span></span>`).join(''),
+  });
+  resizeObserver.observe(el);
+  $('#cold-note').textContent = `With 1 to 5 ratings, recommending the most popular movies scores best. Item-kNN overtakes popularity at ${knnWin} ratings and EASE at ${easeWin}, which argues for a hybrid that starts popular and personalises as ratings arrive.`;
+  renderTable('cold-table', ['Ratings given', ...COLD.map((s) => shortName(s.model))], ns.map((n) => [String(n), ...COLD.map((s) => get(s.model, n).ndcg.toFixed(4))]));
+}
+
+/* ------------------------------------------------------------------ data section */
+function renderData() {
+  const E = state.info.eda;
+  const S = E.stats;
+  $('#spec-ratings').textContent = nf.format(S.ratings);
+  $('#spec-users').textContent = nf.format(S.users);
+  $('#spec-movies').textContent = `${nf.format(S.movies_rated)} rated`;
+  const top10 = S.top_10pct_share;
+  $('#tail-title').textContent = `The 10% most-rated movies collect ${pct(top10, 0)} of all ratings`;
+  const pts = E.long_tail;
+  const el = $('#tail-chart');
+  lineChart(el, {
+    aria: 'Cumulative share of ratings against share of movies',
+    x: { values: pts.map((p) => p[0]), min: 0, max: 1, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], format: (v) => pct(v, 0), title: 'Share of movies, most-rated first' },
+    y: { domain: [0, 1], ticks: [0, 0.25, 0.5, 0.75, 1], format: (v) => pct(v, 0) },
+    series: [{ values: pts.map((p) => p[1]), color: 'var(--s1)', area: true, markers: false }],
+    under: (svg, { X, Y }) => { svgEl('path', { class: 'ref', d: `M${X(0)} ${Y(0)}L${X(1)} ${Y(1)}` }, svg); },
+    over: (svg, { X, Y }) => {
+      const x = X(0.1), y = Y(top10);
+      svgEl('circle', { cx: x, cy: y, r: 5, style: 'fill:var(--s1);stroke:var(--surface);stroke-width:2' }, svg);
+      const t = svgEl('text', { class: 'annot', x: x + 10, y: y + 16 }, svg);
+      t.textContent = `top 10% → ${pct(top10, 1)} of ratings`;
+      const eq = svgEl('text', { class: 'annot', x: X(1) - 4, y: Y(0.8) + 22, 'text-anchor': 'end' }, svg);
+      eq.textContent = 'equal shares';
+    },
+    tooltip: (k) => `<b>Top ${pct(pts[k][0], 0)} of movies</b><br>${pct(pts[k][1], 1)} of all ratings`,
+  });
+  resizeObserver.observe(el);
+  renderTable('tail-table', ['Share of movies', 'Share of ratings'], pts.filter((_, k) => k % 10 === 0).map((p) => [pct(p[0], 0), pct(p[1], 1)]));
+
+  const dist = E.rating_distribution;
+  const maxShare = Math.max(...dist.map((d) => d.share));
+  $('#vbars').innerHTML = dist.map((d) => `<div class="vbar" title="${d.rating} stars: ${nf.format(d.count)} ratings"><b>${pct(d.share, 0)}</b><i style="--v:${(d.share / maxShare * 0.85).toFixed(3)}"></i></div>`).join('');
+  $('#vbars').setAttribute('aria-label', 'Share of ratings by stars: ' + dist.map((d) => `${d.rating} stars ${pct(d.share, 1)}`).join(', '));
+  $('#dist-sub').textContent = `Share of all ratings by star value. The mean is ${S.mean_rating.toFixed(2)} stars: people mostly rate what they chose to watch.`;
+  const best = E.top_rated.slice(0, 5);
+  $('#data-facts').innerHTML = `
+    <div class="fact"><h4>Sparse</h4><p>Only <b>${pct(S.density, 1)}</b> of all viewer-movie pairs have a rating. The median viewer rated <b>${nf.format(S.median_ratings_per_user)}</b> movies and the median movie has ${nf.format(Math.round(S.median_ratings_per_movie))} ratings.</p></div>
+    <div class="fact"><h4>Rated in one sitting</h4><p><b>${pct(S.share_users_all_ratings_within_24h, 0)}</b> of viewers made all their ratings within 24 hours of their first, and ${pct(S.share_ratings_in_first_24h, 0)} of all ratings came in that first day. That is why the split hides each viewer's latest ratings rather than a calendar period.</p></div>
+    <div class="fact"><h4>Best rated, with enough votes</h4><p>${best.map((b) => `${esc(b.title)} <b>★${b.mean_rating.toFixed(2)}</b>`).join(' · ')}. Ranked by a Bayesian average so a few perfect scores cannot win.</p></div>`;
+}
+
+/* ------------------------------------------------------------------ method notes */
+function renderMethod() {
+  const q = state.info.held_out_quality;
+  const agree = state.info.agreement.filter((a) => a.liked_movies > 1);
+  const meanOverlap = agree.reduce((s, a) => s + a.overlap_at_10, 0) / agree.length;
+  $('#step-web').innerHTML = `Each movie ships with its <b>${state.info.meta.ease_neighbors} strongest EASE weights</b>, and your browser adds up the rows of your picks. On the test split this sparse version scores NDCG@10 <b>${q.browser.ndcg.toFixed(3)}</b> against ${q.full.ndcg.toFixed(3)} for the full model, and ${pct(meanOverlap, 0)} of its top 10 matches the full model's for 3 to 10 picks.`;
+  const ease = state.info.benchmarks.ranking.find((r) => r.model.startsWith('EASE'));
+  $('#spec-model').textContent = `EASE, λ = ${nf.format(state.info.meta.ease_l2)}`;
+  $('#spec-ndcg').textContent = ease.ndcg.toFixed(3);
+}
+
+/* ------------------------------------------------------------------ update loop */
+function update() {
+  state.persona = Core.persona(state.picks, state.movies, state.info.persona_model, state.info.genres);
+  renderPicks();
+  renderResultsPicked();
+  renderPersonaPanel();
+  renderRecs();
+  renderPersonaHighlights();
+  autoCluster();
+  drawMap();
+  if (sheet.open) renderSheet();
+}
+function renderResultsPicked() {
+  resultsEl.querySelectorAll('.row').forEach((row) => {
+    const i = +row.dataset.i;
+    const picked = isPicked(i);
+    row.classList.toggle('is-picked', picked);
+    const b = row.querySelector('.btn-add');
+    const m = state.movies[i];
+    b.setAttribute('aria-pressed', String(picked));
+    b.setAttribute('aria-label', `${picked ? 'Remove' : 'Add'} ${m.title} (${m.year}) ${picked ? 'from' : 'to'} your picks`);
+    b.innerHTML = `<svg aria-hidden="true"><use href="#${picked ? 'i-check' : 'i-plus'}"></use></svg><span>${picked ? 'Added' : 'Add'}</span>`;
+  });
+}
+let lastYou = null;
+function renderPersonaHighlights() {
+  const you = state.persona ? state.persona.label : -1;
+  if (you === lastYou) return;
+  lastYou = you;
+  renderPersonas();
+}
+
+/* ------------------------------------------------------------------ boot */
+async function getJSON(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error(`${path}: HTTP ${response.status}`);
+  return response.json();
+}
+function showLoadError(error) {
+  $('#result-label').textContent = 'The movie data did not load.';
+  resultsEl.innerHTML = `<li class="no-results">Reload the page to try again. (${esc(error.message)})</li>`;
+  $('#recs-sub').textContent = 'The model did not load. Reload the page to try again.';
+  recGrid.innerHTML = '';
+}
+async function boot() {
+  renderRecs();
+  const neighborsPromise = getJSON('data/neighbors.json');
+  neighborsPromise.catch(() => {});
+  let movies, info;
+  try { [movies, info] = await Promise.all([getJSON('data/movies.json'), getJSON('data/insights.json')]); }
+  catch (error) { showLoadError(error); return; }
+  state.movies = Core.indexMovies(movies);
+  state.info = info;
+  byId = new Map(movies.map((m, i) => [m.id, i]));
+  mapPoints = movies.map((m, i) => (m.cluster == null ? null : { index: i, x: m.x, y: m.y, cluster: m.cluster })).filter(Boolean);
+  state.mapIndex = new Map(mapPoints.map((p) => [p.index, p]));
+  $('#map-count').textContent = nf.format(mapPoints.length);
+  qInput.placeholder = `Search ${nf.format(movies.length)} movies: matrix, 1994, noir`;
+
+  const saved = store.get(PICKS_KEY, null);
+  const savedIdx = Array.isArray(saved) ? saved.map((id) => byId.get(id)).filter((i) => i != null) : [];
+  if (savedIdx.length) { state.picks = savedIdx; state.example = false; }
+  else { state.picks = [...info.presets[0].movies]; state.example = true; }
+
+  renderPresets();
+  renderResults();
+  renderData();
+  renderMethod();
+  renderModels();
+  renderKSelection();
+  renderPersonaFacts();
+  renderClusterList();
+  mapSize = mapLayout();
+  new ResizeObserver(() => mapResize()).observe(mapCanvas);
+  update();
+
+  try { state.neighbors = await neighborsPromise; }
+  catch (error) { $('#recs-sub').textContent = 'The model did not load. Reload the page to try again.'; recGrid.innerHTML = ''; return; }
+  update();
+  if (sheet.open) renderSheet();
+}
+boot();
+})();
+</script>

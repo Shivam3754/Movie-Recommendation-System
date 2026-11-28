@@ -1,0 +1,26 @@
+model,params,val_rmse,fit_seconds
+Global mean,{},1.1200511773701065,0.0003919259997928748
+Baseline (user + movie bias),"{'reg_user': 1, 'reg_item': 1}",0.9121840474118676,0.10277088199927675
+Baseline (user + movie bias),"{'reg_user': 3, 'reg_item': 3}",0.9119356839847452,0.10236045399960858
+Baseline (user + movie bias),"{'reg_user': 5, 'reg_item': 5}",0.9120802968007409,0.10718280899982346
+Baseline (user + movie bias),"{'reg_user': 10, 'reg_item': 10}",0.9132569017522207,0.1024077700003545
+Baseline (user + movie bias),"{'reg_user': 25, 'reg_item': 25}",0.9191911746755834,0.0977767260001201
+Taste clusters (K-Means),{'n_clusters': 2},0.9121710996491597,0.22715113499998552
+Taste clusters (K-Means),{'n_clusters': 4},0.9124805767551917,0.24754921399926388
+Taste clusters (K-Means),{'n_clusters': 8},0.9117893779631241,0.3291974849998951
+Taste clusters (K-Means),{'n_clusters': 16},0.9135878536786418,0.4882615890001034
+Taste clusters (K-Means),{'n_clusters': 32},0.9143157143124814,0.5718393299994204
+Taste clusters (K-Means),{'n_clusters': 64},0.9148782488850715,0.8633394749995205
+Item-kNN (baseline-adjusted),{'k': 10},0.8912975785765249,2.817490555999939
+Item-kNN (baseline-adjusted),{'k': 20},0.8810607891378177,2.7865478869998697
+Item-kNN (baseline-adjusted),{'k': 40},0.8789520880780692,2.7181415670002025
+Item-kNN (baseline-adjusted),{'k': 80},0.8803036695621258,2.8882807879999746
+Biased MF (ALS),"{'n_factors': 25, 'reg': 0.05}",0.8888634198247773,5.975365457000407
+Biased MF (ALS),"{'n_factors': 25, 'reg': 0.1}",0.8722107648751247,6.259819969000091
+Biased MF (ALS),"{'n_factors': 25, 'reg': 0.2}",0.9085018534096898,6.219547213000624
+Biased MF (ALS),"{'n_factors': 50, 'reg': 0.05}",0.8917338902572369,12.516762375000326
+Biased MF (ALS),"{'n_factors': 50, 'reg': 0.1}",0.8721213928538736,11.112185222000335
+Biased MF (ALS),"{'n_factors': 50, 'reg': 0.2}",0.9084274484417206,11.349302377999265
+Biased MF (ALS),"{'n_factors': 100, 'reg': 0.05}",0.8853680269005461,45.86307532800038
+Biased MF (ALS),"{'n_factors': 100, 'reg': 0.1}",0.8717866392075184,44.553274515999874
+Biased MF (ALS),"{'n_factors': 100, 'reg': 0.2}",0.9083260523004569,44.20042953899974

@@ -1,0 +1,14 @@
+{
+  "EASE (linear autoencoder) vs PureSVD (truncated SVD)": {
+    "mean_difference": 0.0036159140531232393,
+    "ci_low": 0.0012519334007441184,
+    "ci_high": 0.005886291193859744,
+    "share_of_resamples_a_not_better": 0.002
+  },
+  "EASE (linear autoencoder) vs Most popular": {
+    "mean_difference": 0.0318522519300105,
+    "ci_low": 0.02788674281861689,
+    "ci_high": 0.03561002415853743,
+    "share_of_resamples_a_not_better": 0.0
+  }
+}

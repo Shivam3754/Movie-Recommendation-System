@@ -1,0 +1,24 @@
+# MovieLens 1M: the GroupLens licence does not allow redistribution.
+# `python -m movierec download` fetches it and checks the published checksum.
+data/raw/
+
+# Derived from MovieLens by `python -m movierec export-web` / `serve-web`
+web/data/
+web/local.html
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editors and OS
+.idea/
+.vscode/
+.DS_Store

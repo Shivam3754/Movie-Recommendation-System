@@ -1,0 +1,12 @@
+[theme]
+primaryColor = "#d9a21f"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
