@@ -194,7 +194,6 @@ h2.display { font-size: clamp(var(--fs-3), 1.6rem + 2.2vw, var(--fs-4)); }
 .icon-btn:active { transform: scale(0.94); }
 .icon-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .icon-btn svg { width: 18px; height: 18px; }
-.phi-glyph { font: 700 18px/1 var(--font-text); }
 .theme-icon .sun, .theme-icon .moon { transform-origin: 12px 12px; transition: transform var(--t-4) var(--ease), opacity var(--t-3) var(--ease); }
 .theme-icon .moon { opacity: 0; transform: rotate(-89deg) scale(0.618); }
 .is-dark .theme-icon .sun { opacity: 0; transform: rotate(89deg) scale(0.618); }
@@ -479,35 +478,13 @@ table.data th { font-family: var(--font-mono); font-weight: 500; color: var(--in
 .tip .tip-key i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); box-shadow: 0 0 0 1.5px var(--bg); }
 .tip small { color: color-mix(in oklab, var(--bg) 70%, var(--ink)); }
 
-/* method & design */
+/* method */
 .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: var(--sp-3); counter-reset: step; }
 .step { padding: var(--sp-4); border-top: 2px solid var(--ink); background: var(--surface); border-radius: 0 0 var(--r-3) var(--r-3); }
 .step h3 { display: flex; gap: var(--sp-2); align-items: baseline; font: 600 var(--fs-0)/1.3 var(--font-text); margin-bottom: var(--sp-2); }
 .step h3::before { counter-increment: step; content: counter(step); font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--accent-ink); }
 .step p { font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.6; }
 .step b { color: var(--ink); font-weight: 600; }
-.design-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.618fr); gap: var(--sp-5); align-items: start; }
-@media (max-width: 899px) { .design-grid { grid-template-columns: minmax(0, 1fr); } }
-.golden-diagram { position: relative; width: 100%; max-width: 21rem; aspect-ratio: 1 / 1.618; color: var(--accent-ink); }
-.golden-diagram svg { width: 100%; height: 100%; display: block; }
-.golden-diagram .label { position: absolute; font: 500 var(--fs-xs)/1 var(--font-mono); color: var(--ink-2); }
-.rules { display: grid; gap: var(--sp-3); }
-.rule { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--sp-4); padding-block: var(--sp-3); border-bottom: 1px solid var(--line); font-size: var(--fs-xs); line-height: 1.6; color: var(--ink-2); }
-.rule dt { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink); }
-.specimen { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--sp-2) var(--sp-4); margin-top: var(--sp-4); font-family: var(--font-display); font-weight: 800; line-height: 1; }
-.phi-char { font-family: var(--font-text); font-weight: 600; text-transform: none; font-size: 0.9em; }
-.specimen span { display: inline-flex; flex-direction: column; gap: var(--sp-1); }
-.specimen small { font: 400 10.5px/1 var(--font-mono); color: var(--ink-2); text-transform: none; }
-.phi-toggle-big { display: inline-flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-4); padding: var(--sp-2) var(--sp-4); border-radius: var(--r-5); border: 1px solid var(--accent); background: transparent; color: var(--ink); font-size: var(--fs-xs); font-weight: 500; }
-.phi-toggle-big[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); }
-
-/* golden-grid overlay */
-.phi-on .phi-col { outline: 1px dashed var(--accent); outline-offset: 5px; position: relative; }
-.phi-on .phi-col::after {
-  content: attr(data-phi); position: absolute; top: -14px; right: 10px; z-index: 2;
-  font: 600 11px/1 var(--font-mono); padding: 3px 6px; border-radius: 3px; background: var(--accent); color: var(--on-accent);
-}
-.phi-on .poster .spiral { opacity: 0.5; }
 
 footer { border-top: 1px solid var(--line); padding-block: var(--sp-6) var(--sp-7); font-size: var(--fs-xs); color: var(--ink-2); line-height: 1.7; }
 footer .split { gap: var(--sp-5); }
@@ -571,10 +548,8 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
       <a href="#models">Models</a>
       <a href="#data">Data</a>
       <a href="#method">Method</a>
-      <a href="#design">Design</a>
     </nav>
     <div class="tools">
-      <button class="icon-btn" id="phi-btn" type="button" aria-pressed="false" aria-label="Show the golden grid" title="Show the golden grid"><span class="phi-glyph" aria-hidden="true">φ</span></button>
       <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch to dark theme" title="Switch theme">
         <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true">
           <g class="sun" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></g>
@@ -587,13 +562,13 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
 <main id="top">
   <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap split rev phi-split">
-      <div class="phi-col" data-phi="φ">
+    <div class="wrap split rev">
+      <div>
         <p class="eyebrow">MovieLens 1M · EASE recommender · K-Means personas</p>
         <h1 class="display" id="hero-title">What should you <em>watch</em> next?</h1>
         <p class="lead">Pick a few movies you love. A model trained on a million real ratings suggests ten more, says which of your picks led to each one, and shows which of five taste personas you resemble.</p>
       </div>
-      <div class="phi-col" data-phi="1">
+      <div>
         <dl class="specs" aria-label="Technical specifications">
           <dt class="spec-title eyebrow">Technical specs</dt>
           <dt>Ratings</dt><dd id="spec-ratings">1,000,209</dd>
@@ -602,15 +577,14 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
           <dt>Collected</dt><dd>Apr 2000 to Feb 2003</dd>
           <dt>Model</dt><dd id="spec-model">EASE, λ = 10,000</dd>
           <dt>Test NDCG@10</dt><dd id="spec-ndcg">0.123</dd>
-          <dt>Aspect ratio</dt><dd>1.618 : 1</dd>
         </dl>
       </div>
     </div>
   </section>
 
   <section class="tool" id="recommend" aria-label="Recommender" style="scroll-margin-top:55px">
-    <div class="wrap split phi-split">
-      <div class="panel phi-col" data-phi="1">
+    <div class="wrap split">
+      <div class="panel">
         <div class="panel-head">
           <h2>Your picks <span class="count-badge" id="pick-count"></span></h2>
           <button class="text-btn" id="clear-picks" type="button">Clear</button>
@@ -628,7 +602,7 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
         <ul class="results" id="results" aria-label="Movies"></ul>
       </div>
 
-      <div class="phi-col" data-phi="φ">
+      <div>
         <div class="persona-strip" id="persona-strip" aria-live="polite">
           <div>
             <p class="eyebrow">Your taste persona</p>
@@ -653,12 +627,12 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
   <section class="section" id="personas" aria-labelledby="personas-title">
     <div class="wrap">
-      <div class="section-head split phi-split">
-        <div class="phi-col" data-phi="1">
+      <div class="section-head split">
+        <div>
           <p class="eyebrow">User clustering</p>
           <h2 class="display" id="personas-title">Five taste personas</h2>
         </div>
-        <div class="phi-col" data-phi="φ">
+        <div>
           <p class="lead">Every viewer is described by what they choose to watch: how much more or less than average they rate each of 18 genres, the average age of their movies, and their share of pre-1970 films. K-Means groups those 20 features after scaling and PCA to 8 components, which keep <strong id="pca-var">75%</strong> of the variance.</p>
         </div>
       </div>
@@ -696,17 +670,17 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
   <section class="section" id="map" aria-labelledby="map-title">
     <div class="wrap">
-      <div class="section-head split phi-split">
-        <div class="phi-col" data-phi="1">
+      <div class="section-head split">
+        <div>
           <p class="eyebrow">Movie clustering</p>
           <h2 class="display" id="map-title">A map of <span id="map-count">2,514</span> movies</h2>
         </div>
-        <div class="phi-col" data-phi="φ">
+        <div>
           <p class="lead">Two movies sit close together when the same people rate them above their own average. Positions come from a 32-factor SVD of mean-centred ratings flattened to 2-D with t-SNE, and the 12 groups come from K-Means on the same factors.</p>
         </div>
       </div>
-      <div class="map-layout phi-split">
-        <figure class="fig phi-col" data-phi="φ">
+      <div class="map-layout">
+        <figure class="fig">
           <div class="fig-head">
             <div class="legend" id="map-legend">
               <span><i class="dot" style="--k:var(--dot)"></i>Movie</span>
@@ -718,7 +692,7 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
           <div class="map-canvas-wrap"><canvas id="map-canvas" role="img" aria-label="Scatter map of movies grouped by who rates them"></canvas></div>
           <p class="fig-note" id="map-note">Hover or tap a dot to see the movie.</p>
         </figure>
-        <div class="phi-col" data-phi="1">
+        <div>
           <p class="eyebrow" style="margin-bottom:var(--sp-3)">12 groups · tap to highlight</p>
           <div class="cluster-list" id="cluster-list"></div>
         </div>
@@ -728,17 +702,17 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
   <section class="section" id="models" aria-labelledby="models-title">
     <div class="wrap">
-      <div class="section-head split phi-split">
-        <div class="phi-col" data-phi="1">
+      <div class="section-head split">
+        <div>
           <p class="eyebrow">Evaluation</p>
           <h2 class="display" id="models-title">Which algorithm recommends best?</h2>
         </div>
-        <div class="phi-col" data-phi="φ">
+        <div>
           <p class="lead">Eleven models, one protocol. For every viewer the last 20% of their ratings are hidden, each model ranks the whole catalogue of 3,883 movies, and a hidden 4- or 5-star rating counts as a hit. Hyperparameters were tuned on a separate validation split carved from the training data.</p>
         </div>
       </div>
-      <div class="split rev phi-split">
-        <figure class="fig phi-col" data-phi="φ">
+      <div class="split rev">
+        <figure class="fig">
           <div class="fig-head">
             <div>
               <figcaption class="fig-title" id="lb-title">Top-10 ranking quality on the test split</figcaption>
@@ -750,10 +724,10 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
           <div class="hbar" id="leaderboard" style="margin-top:var(--sp-4)"></div>
           <div class="table-wrap" id="lb-table" hidden></div>
         </figure>
-        <div class="facts phi-col" data-phi="1" id="model-facts"></div>
+        <div class="facts" id="model-facts"></div>
       </div>
-      <div class="split phi-split" style="margin-top:var(--sp-4)">
-        <figure class="fig phi-col" data-phi="1">
+      <div class="split" style="margin-top:var(--sp-4)">
+        <figure class="fig">
           <div class="fig-head">
             <div>
               <figcaption class="fig-title">Rating prediction error</figcaption>
@@ -764,7 +738,7 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
           <div class="hbar" id="rmse-chart"></div>
           <div class="table-wrap" id="rmse-table" hidden></div>
         </figure>
-        <figure class="fig phi-col" data-phi="φ">
+        <figure class="fig">
           <div class="fig-head">
             <div>
               <figcaption class="fig-title">New viewers: when does personalisation pay off?</figcaption>
@@ -783,17 +757,17 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
   <section class="section" id="data" aria-labelledby="data-title">
     <div class="wrap">
-      <div class="section-head split phi-split">
-        <div class="phi-col" data-phi="1">
+      <div class="section-head split">
+        <div>
           <p class="eyebrow">Exploratory analysis</p>
           <h2 class="display" id="data-title">The data</h2>
         </div>
-        <div class="phi-col" data-phi="φ">
+        <div>
           <p class="lead" id="data-lead">MovieLens 1M holds 1,000,209 ratings from 1 to 5 stars, made by 6,040 people on 3,706 movies between April 2000 and February 2003. It was collected by GroupLens Research at the University of Minnesota.</p>
         </div>
       </div>
-      <div class="split rev phi-split">
-        <figure class="fig phi-col" data-phi="φ">
+      <div class="split rev">
+        <figure class="fig">
           <div class="fig-head">
             <div>
               <figcaption class="fig-title" id="tail-title">A few movies get most of the attention</figcaption>
@@ -804,7 +778,7 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
           <div class="chart" id="tail-chart"></div>
           <div class="table-wrap" id="tail-table" hidden></div>
         </figure>
-        <div class="phi-col" data-phi="1" style="display:grid;gap:var(--sp-4)">
+        <div style="display:grid;gap:var(--sp-4)">
           <figure class="fig">
             <div class="fig-head">
               <div>
@@ -823,12 +797,12 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
 
   <section class="section" id="method" aria-labelledby="method-title">
     <div class="wrap">
-      <div class="section-head split phi-split">
-        <div class="phi-col" data-phi="1">
+      <div class="section-head split">
+        <div>
           <p class="eyebrow">Pipeline</p>
           <h2 class="display" id="method-title">How it works</h2>
         </div>
-        <div class="phi-col" data-phi="φ">
+        <div>
           <p class="lead">One command, <code>python -m movierec report</code>, rebuilds every number on this page from the raw files. Another, <code>python -m movierec export-web</code>, writes the model data this page runs on.</p>
         </div>
       </div>
@@ -841,38 +815,6 @@ dialog.sheet::backdrop { background: rgb(8 9 12 / 0.45); }
         <li class="step"><h3>Evaluation</h3><p>Rank the <b>full catalogue</b>, no sampled negatives. NDCG, precision, recall, hit rate, coverage and long-tail share, with bootstrap intervals and paired tests.</p></li>
         <li class="step"><h3>This page</h3><p id="step-web">Each movie ships with its <b>100 strongest EASE weights</b>. Your browser adds up the rows of your picks, so nothing is sent anywhere.</p></li>
       </ol>
-    </div>
-  </section>
-
-  <section class="section" id="design" aria-labelledby="design-title">
-    <div class="wrap">
-      <div class="design-grid phi-split">
-        <div class="phi-col" data-phi="1">
-          <div class="golden-diagram" aria-hidden="true">
-            <svg viewBox="0 0 100 161.803" preserveAspectRatio="none"><use href="#phi"></use></svg>
-          </div>
-        </div>
-        <div class="phi-col" data-phi="φ">
-          <p class="eyebrow" style="color:var(--accent-ink)">Design notes</p>
-          <h2 class="display" id="design-title" style="margin-block:var(--sp-3) var(--sp-4)">Built on <span class="phi-char">φ</span> = 1.618</h2>
-          <p class="lead">The golden ratio sets the proportions of this page, from the column widths to the length of each animation.</p>
-          <dl class="rules" style="margin-top:var(--sp-5)">
-            <div class="rule"><dt>Layout</dt><dd>Every split is 1 : 1.618. Controls take the narrow column, results take the wide one.</dd></div>
-            <div class="rule"><dt>Type</dt><dd>Sizes climb by φ with √φ half-steps: 12.6, 16, 20.4, 25.9, 32.9, 41.9 and 67.8 px. Body text runs at a 1.618 line height and about 62 characters a line.</dd></div>
-            <div class="rule"><dt>Spacing</dt><dd>Gaps and padding use Fibonacci numbers: 5, 8, 13, 21, 34, 55 and 89 px. The search list stops at 610 px.</dd></div>
-            <div class="rule"><dt>Posters</dt><dd>Each poster is a golden rectangle drawn with its spiral. Its colour comes from the movie's most distinctive genre, and its gradient turns at 61.8%.</dd></div>
-            <div class="rule"><dt>Motion</dt><dd>Durations are 100 ms × φⁿ: 162, 262, 424 or 685 ms. The theme change opens from the button as a circle; with reduced motion it switches instantly.</dd></div>
-          </dl>
-          <div class="specimen" aria-label="Type scale specimen">
-            <span style="font-size:67.8px">Aa<small>67.8</small></span>
-            <span style="font-size:41.9px">Aa<small>41.9</small></span>
-            <span style="font-size:25.9px">Aa<small>25.9</small></span>
-            <span style="font-size:16px">Aa<small>16</small></span>
-            <span style="font-size:12.6px">Aa<small>12.6</small></span>
-          </div>
-          <button class="phi-toggle-big" id="phi-btn-2" type="button" aria-pressed="false"><span aria-hidden="true">φ</span> Show the golden grid on this page</button>
-        </div>
-      </div>
     </div>
   </section>
 </main>
@@ -1088,16 +1030,6 @@ themeBtn.addEventListener('click', (event) => {
 darkQuery.addEventListener('change', themeChanged);
 new MutationObserver(themeChanged).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
 syncThemeButton();
-
-/* ------------------------------------------------------------------ golden grid */
-const phiButtons = [$('#phi-btn'), $('#phi-btn-2')];
-function setPhi(on) {
-  root.classList.toggle('phi-on', on);
-  phiButtons.forEach((b) => b.setAttribute('aria-pressed', String(on)));
-  $('#phi-btn').setAttribute('aria-label', on ? 'Hide the golden grid' : 'Show the golden grid');
-  $('#phi-btn-2').lastChild.textContent = on ? ' Hide the golden grid' : ' Show the golden grid on this page';
-}
-phiButtons.forEach((b) => b.addEventListener('click', () => setPhi(!root.classList.contains('phi-on'))));
 
 /* ------------------------------------------------------------------ tooltip */
 const tip = $('#tip');
